@@ -24,7 +24,7 @@
 class CBus : public CVehiculo
 {
   public:
-    CBus(int id, Color color, Orientacion orientacion, int largo, int capacidadMaxima, CPosicion posicion);
+    CBus(int id, Color color, Direccion direccion, int largo, int capacidadMaxima, CPosicion posicion);
     TipoVehiculo getTipo() const override;
 };
 
