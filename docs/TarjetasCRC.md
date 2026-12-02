@@ -84,7 +84,7 @@ inicial de cada `.h`.
 
 | Responsabilidades | Colaboradores |
 |---|---|
-| Describir una cosa que pasó en el turno (sale, parquea, aborda, gira, se llena, choca). | CControladorJuego, CVistaConsola |
+| Describir una cosa que pasó en el turno (sale, parquea, aborda, llega un pasajero a la fila rotatoria, gira, se llena, choca). | CControladorJuego, CVistaConsola, CVistaSFML |
 
 ## Controlador
 
@@ -97,13 +97,52 @@ inicial de cada `.h`.
 | Retirar los vehículos llenos y liberar su zona. | CVehiculo, CZonaParqueo |
 | Calcular si se ganó o se perdió. | |
 | Anotar los eventos del turno. | CEvento |
+| Coordinar la partida (`jugar`): mostrar, leer la jugada, contar lo que pasó y mostrar el final. | IVista |
 
 ## Vista
 
-### CVistaConsola
+### IVista (interfaz)
+
+| Responsabilidades | Colaboradores |
+|---|---|
+| Definir lo que el controlador le pide a cualquier vista: mostrar el estado, leer la jugada, contar los eventos y mostrar el final. | CControladorJuego |
+| Permitir cambiar de vista sin tocar el controlador. | CVistaConsola, CVistaSFML |
+
+### CVistaConsola (implementa IVista)
 
 | Responsabilidades | Colaboradores |
 |---|---|
 | Mostrar tablero, zonas, filas, eventos y resultado final. | CTablero, CFilaEstatica, CFilaRotatoria |
 | Pedir al usuario el id del vehículo a mover. | CEvento |
 | No calcular nada del juego: solo leer getters e imprimir. | |
+
+### CVistaSFML (implementa IVista, versión gráfica)
+
+| Responsabilidades | Colaboradores |
+|---|---|
+| Abrir la ventana y dibujar el tablero, el anillo de la fila rotatoria, las zonas y la fila estática. | CTablero, CFilaEstatica, CFilaRotatoria |
+| Leer el clic del jugador sobre un vehículo. | CTablero |
+| Animar en orden los eventos del turno con una copia visual del estado. | CEvento, CConfigAnimaciones |
+| Dibujar cada vehículo con su sprite, girado según su dirección. | CConfigSprites |
+| Escribir los textos. | CFuentePixel |
+
+### CConfigAnimaciones
+
+| Responsabilidades | Colaboradores |
+|---|---|
+| Leer de `assets/animaciones.txt` la duración, la curva y el valor de cada animación. | CAnimacion |
+| Dar valores por defecto si el archivo falta o está mal. | |
+| Calcular las curvas (lineal, entrada, salida). | CVistaSFML |
+
+### CConfigSprites
+
+| Responsabilidades | Colaboradores |
+|---|---|
+| Leer de `assets/sprites.txt` qué PNG usa cada tipo y color de vehículo. | CSpriteDatos |
+| Decir el nombre del PNG de un vehículo. | CVistaSFML |
+
+### CFuentePixel
+
+| Responsabilidades | Colaboradores |
+|---|---|
+| Dibujar texto con letras pixel art de 5x7, sin archivos de fuente. | CVistaSFML |
