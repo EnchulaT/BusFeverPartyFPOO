@@ -17,7 +17,8 @@
     equipo, si necesitan ajustar el 'cableado' (por ejemplo la ruta del nivel por
     defecto) esta bien que lo modifiquen y avisen al resto.
 
-    Uso: ./busfeverparty [ruta del nivel]   (por defecto niveles/nivel1.txt)
+    Uso: ./busfeverparty [ruta del nivel]        (consola, por defecto niveles/nivel1.txt)
+         ./busfeverparty_sfml [ruta del nivel]   (grafica, se compila con: make sfml)
 */
 #include <iostream>
 #include <memory>
@@ -34,6 +35,10 @@
 #include "modelo/CFilaRotatoria.h"
 #include "controlador/CControladorJuego.h"
 #include "vista/CVistaConsola.h"
+// Solo el ejecutable grafico (make sfml) define CON_SFML y conoce la vista SFML.
+#ifdef CON_SFML
+#include "CVistaSFML.h"
+#endif
 using namespace std;
 
 // Crea el vehiculo concreto (CCarro o CBus) a partir de los datos leidos del nivel.
@@ -78,23 +83,15 @@ int main(int argc, char* argv[]) {
     }
 
     CControladorJuego controlador(tablero, filaEstatica, filaRotatoria);
+
+#ifdef CON_SFML
+    CVistaSFML vista("assets");
+#else
     CVistaConsola vista;
-
     vista.mostrarMensaje("Bus Fever Party! FPOO-C++ Edition");
-    while (controlador.getEstado() == EstadoJuego::EN_CURSO) {
-        vista.mostrarTablero(tablero);
-        vista.mostrarZonasParqueo(tablero);
-        vista.mostrarFilaRotatoria(filaRotatoria);
-        vista.mostrarFilaEstatica(filaEstatica);
+#endif
 
-        int idVehiculo = vista.pedirVehiculoAMover(tablero);
-        if (idVehiculo == -1) break;  // entrada terminada (EOF)
-
-        ResultadoMovimiento resultado = controlador.jugarTurno(idVehiculo);
-        vista.mostrarEventos(controlador.getEventosUltimoTurno());
-        vista.mostrarResultadoMovimiento(resultado);
-    }
-
-    vista.mostrarResultadoFinal(controlador.getEstado());
+    // El controlador solo conoce IVista: no sabe si juega en consola o en SFML.
+    controlador.jugar(vista);
     return 0;
 }
