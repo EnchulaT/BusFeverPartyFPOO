@@ -150,7 +150,18 @@ que conoce a todos los vehículos. Si cambia la regla de movimiento, solo se toc
   - texto de más;
   - líneas repetidas;
   - vehículos que no caben en el tablero.
-- Hay tres niveles de dificultad creciente: `nivel1.txt`, `nivel2.txt` y `nivel3.txt`.
+- Hay tres niveles de dificultad creciente. Para medir la dificultad se jugaron por
+  computador todas las partidas posibles de cada nivel con las clases del juego. La
+  última columna es la probabilidad de ganar si se escoge cada vehículo al azar:
+
+| Nivel | Tablero | Vehículos | Fila rotatoria | Pasajeros | Gana al azar |
+|---|---|---|---|---|---|
+| `nivel1.txt` (fácil) | 6 x 6 | 4 | 6 | 10 | 100 % |
+| `nivel2.txt` (medio) | 8 x 8 | 10 | 5 | 26 | 64 % |
+| `nivel3.txt` (difícil) | 10 x 10 | 12 | 4 | 36 | 7,5 % |
+
+  Los tres usan las cuatro direcciones. En ninguno los vehículos quedan bloqueados en
+  círculo: siempre existe una forma de ganar.
 
 ## 5. Pruebas unitarias
 
