@@ -15,9 +15,33 @@ enum Color {
   CYAN
 }
 
-enum Orientacion {
-  HORIZONTAL
-  VERTICAL
+enum Direccion {
+  NORTE
+  SUR
+  ESTE
+  OESTE
+}
+
+enum EstadoVehiculo {
+  EN_TABLERO
+  PARQUEADO
+  RETIRADO
+}
+
+enum ResultadoMovimiento {
+  OK
+  ID_INVALIDO
+  BLOQUEADO
+  SIN_ZONA_PARQUEO_LIBRE
+}
+
+enum TipoEvento {
+  BUS_CHOCA
+  BUS_SALE
+  BUS_PARQUEA
+  PASAJERO_ABORDA
+  FILA_GIRA
+  BUS_LLENO
 }
 
 enum TipoVehiculo {
@@ -36,6 +60,13 @@ class CPosicion {
 + columna: int
 }
 
+class CEvento {
++ tipo: TipoEvento
++ idVehiculo: int
++ zona: int
++ color: Color
+}
+
 class CPasajero {
 - color: Color
 + CPasajero(color)
@@ -45,18 +76,24 @@ class CPasajero {
 abstract class CVehiculo {
 # id: int
 # color: Color
-# orientacion: Orientacion
+# direccion: Direccion
 # largo: int
 # capacidadMaxima: int
 # pasajerosActuales: int
 # posicion: CPosicion
-# enParqueadero: bool
+# estado: EstadoVehiculo
 
 + {abstract} getTipo(): TipoVehiculo
 + getId(): int
 + getColor(): Color
++ getDireccion(): Direccion
++ esHorizontal(): bool
++ getEstado(): EstadoVehiculo
++ setEstado(estado)
++ estaEnTablero(): bool
 + celdasOcupadas(): vector<CPosicion>
 + subirPasajero(): bool
++ estaLleno(): bool
 }
 
 class CCarro {
@@ -84,6 +121,7 @@ class CFilaEstatica {
 class CFilaRotatoria {
 - posiciones: vector<optional<CPasajero>>
 + verPasajeroEnEmbarque(): CPasajero*
++ verPasajeroEn(indice): CPasajero*
 + intentarRellenar(filaEstatica): bool
 + sacarPasajeroEnEmbarque(): bool
 + girar()
@@ -102,6 +140,7 @@ class CTablero {
 class CNivel {
 + filas: int
 + columnas: int
++ capacidadFilaRotatoria: int
 + vehiculos: vector<CVehiculoDatos>
 + secuenciaPasajeros: vector<Color>
 }
@@ -115,15 +154,23 @@ class CControladorJuego {
 - filaEstatica: CFilaEstatica&
 - filaRotatoria: CFilaRotatoria&
 - estado: EstadoJuego
+- eventos: vector<CEvento>
+- buscarZonaParaColor(color): int
+- alguienPuedeAbordar(): bool
+- zonaDe(idVehiculo): int
+- anotarEvento(tipo, idVehiculo, zona, color)
 + jugarTurno(idVehiculo): ResultadoMovimiento
 + ejecutarCicloEmbarque()
 + verificarVictoria(): bool
 + verificarDerrota(): bool
++ getEventosUltimoTurno(): vector<CEvento>
 }
 
 class CVistaConsola {
 + mostrarTablero(tablero)
 + pedirVehiculoAMover(tablero): int
++ mostrarResultadoMovimiento(resultado)
++ mostrarEventos(eventos)
 + mostrarResultadoFinal(estado)
 }
 
@@ -144,9 +191,11 @@ CNivel ..> CVehiculoDatos
 CControladorJuego "1" --> "1" CTablero
 CControladorJuego "1" --> "1" CFilaEstatica
 CControladorJuego "1" --> "1" CFilaRotatoria
+CControladorJuego "1" *-- "*" CEvento : anota
 
 CVistaConsola ..> CTablero : lee
 CVistaConsola ..> CFilaEstatica : lee
 CVistaConsola ..> CFilaRotatoria : lee
+CVistaConsola ..> CEvento : muestra
 
 @enduml
