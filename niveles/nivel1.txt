@@ -1,13 +1,15 @@
 # Bus Fever Party! - Nivel 1 (facil)
 # Formato: ver README.md
+# Cuatro vehiculos, uno por direccion. El bus verde tapa el camino del carro amarillo.
 TABLERO 6 6
 # FILA_ROTATORIA <capacidad de la fila rotatoria>
 FILA_ROTATORIA 6
 
 # VEHICULO <CARRO|BUS> <COLOR> <fila> <columna> <N|S|E|O> <largo> <capacidad>
 VEHICULO CARRO ROJO 0 0 E 1 2
-VEHICULO CARRO AZUL 0 4 E 1 2
-VEHICULO BUS VERDE 3 1 S 2 4
+VEHICULO CARRO AZUL 0 3 N 1 2
+VEHICULO BUS VERDE 2 1 N 2 4
+VEHICULO CARRO AMARILLO 2 5 O 1 2
 
 # PASAJEROS <COLOR> <cantidad> ...
-PASAJEROS ROJO 2 AZUL 2 VERDE 4
+PASAJEROS ROJO 2 AZUL 2 VERDE 4 AMARILLO 2
