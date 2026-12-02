@@ -45,10 +45,6 @@ static unique_ptr<CVehiculo> crearVehiculo(int id, const CVehiculoDatos& datos) 
     return make_unique<CCarro>(id, datos.color, datos.direccion, datos.largo, datos.capacidad, datos.posicion);
 }
 
-// Capacidad de la fila rotatoria. El equipo puede ajustarla o leerla del nivel
-// si decide agregar esa opcion al formato de archivo.
-static const int CAPACIDAD_FILA_ROTATORIA = 6;
-
 int main(int argc, char* argv[]) {
     string rutaNivel = (argc > 1) ? argv[1] : "niveles/nivel1.txt";
 
@@ -71,7 +67,7 @@ int main(int argc, char* argv[]) {
         secuencia.push_back(CPasajero(color));
     }
     CFilaEstatica filaEstatica(secuencia);
-    CFilaRotatoria filaRotatoria(CAPACIDAD_FILA_ROTATORIA);
+    CFilaRotatoria filaRotatoria(nivel.capacidadFilaRotatoria);
 
     // Llenado inicial de la fila rotatoria desde la fila estatica.
     while (filaRotatoria.intentarRellenar(filaEstatica)) {

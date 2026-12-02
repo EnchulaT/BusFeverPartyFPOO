@@ -17,6 +17,7 @@
  * FORMATO DE ARCHIVO SUGERIDO (ver tambien niveles/nivel1.txt y el README):
  *   # las lineas que empiezan con # son comentarios y se ignoran
  *   TABLERO <filas> <columnas>
+ *   FILA_ROTATORIA <capacidad>
  *   VEHICULO <CARRO|BUS> <COLOR> <fila> <columna> <N|S|E|O> <largo> <capacidad>
  *   ... (una linea VEHICULO por cada vehiculo)
  *   PASAJEROS <COLOR> <cantidad> <COLOR> <cantidad> ...

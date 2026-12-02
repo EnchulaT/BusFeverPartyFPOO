@@ -1,6 +1,8 @@
 # Bus Fever Party! - Nivel 1 (facil)
 # Formato: ver README.md
 TABLERO 6 6
+# FILA_ROTATORIA <capacidad de la fila rotatoria>
+FILA_ROTATORIA 6
 
 # VEHICULO <CARRO|BUS> <COLOR> <fila> <columna> <N|S|E|O> <largo> <capacidad>
 VEHICULO CARRO ROJO 0 0 E 1 2
