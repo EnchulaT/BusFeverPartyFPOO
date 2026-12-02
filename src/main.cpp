@@ -17,8 +17,8 @@
     equipo, si necesitan ajustar el 'cableado' (por ejemplo la ruta del nivel por
     defecto) esta bien que lo modifiquen y avisen al resto.
 
-    Mientras los modulos sigan siendo STUB esto COMPILA pero el juego no hace
-    nada util todavia: es normal, es el punto de partida.
+    Uso: ./busfeverparty [ruta del nivel]        (consola, por defecto niveles/nivel1.txt)
+         ./busfeverparty_sfml [ruta del nivel]   (grafica, se compila con: make sfml)
 */
 #include <iostream>
 #include <memory>
@@ -35,19 +35,19 @@
 #include "modelo/CFilaRotatoria.h"
 #include "controlador/CControladorJuego.h"
 #include "vista/CVistaConsola.h"
+// Solo el ejecutable grafico (make sfml) define CON_SFML y conoce la vista SFML.
+#ifdef CON_SFML
+#include "CVistaSFML.h"
+#endif
 using namespace std;
 
 // Crea el vehiculo concreto (CCarro o CBus) a partir de los datos leidos del nivel.
 static unique_ptr<CVehiculo> crearVehiculo(int id, const CVehiculoDatos& datos) {
     if (datos.tipo == TipoVehiculo::BUS) {
-        return make_unique<CBus>(id, datos.color, datos.orientacion, datos.largo, datos.capacidad, datos.posicion);
+        return make_unique<CBus>(id, datos.color, datos.direccion, datos.largo, datos.capacidad, datos.posicion);
     }
-    return make_unique<CCarro>(id, datos.color, datos.orientacion, datos.largo, datos.capacidad, datos.posicion);
+    return make_unique<CCarro>(id, datos.color, datos.direccion, datos.largo, datos.capacidad, datos.posicion);
 }
-
-// Capacidad de la fila rotatoria. El equipo puede ajustarla o leerla del nivel
-// si decide agregar esa opcion al formato de archivo.
-static const int CAPACIDAD_FILA_ROTATORIA = 6;
 
 int main(int argc, char* argv[]) {
     string rutaNivel = (argc > 1) ? argv[1] : "niveles/nivel1.txt";
@@ -62,7 +62,11 @@ int main(int argc, char* argv[]) {
     CTablero tablero(nivel.filas, nivel.columnas);
     int siguienteId = 1;
     for (const CVehiculoDatos& datos : nivel.vehiculos) {
-        tablero.agregarVehiculo(crearVehiculo(siguienteId, datos));
+        // nullptr = el vehiculo choca con otro o se sale del tablero: el nivel esta mal hecho.
+        if (tablero.agregarVehiculo(crearVehiculo(siguienteId, datos)) == nullptr) {
+            cerr << "El vehiculo " << siguienteId << " del nivel choca con otro: " << rutaNivel << endl;
+            return 1;
+        }
         siguienteId++;
     }
 
@@ -71,7 +75,7 @@ int main(int argc, char* argv[]) {
         secuencia.push_back(CPasajero(color));
     }
     CFilaEstatica filaEstatica(secuencia);
-    CFilaRotatoria filaRotatoria(CAPACIDAD_FILA_ROTATORIA);
+    CFilaRotatoria filaRotatoria(nivel.capacidadFilaRotatoria);
 
     // Llenado inicial de la fila rotatoria desde la fila estatica.
     while (filaRotatoria.intentarRellenar(filaEstatica)) {
@@ -79,21 +83,15 @@ int main(int argc, char* argv[]) {
     }
 
     CControladorJuego controlador(tablero, filaEstatica, filaRotatoria);
+
+#ifdef CON_SFML
+    CVistaSFML vista("assets");
+#else
     CVistaConsola vista;
-
     vista.mostrarMensaje("Bus Fever Party! FPOO-C++ Edition");
-    while (controlador.getEstado() == EstadoJuego::EN_CURSO) {
-        vista.mostrarTablero(tablero);
-        vista.mostrarZonasParqueo(tablero);
-        vista.mostrarFilaRotatoria(filaRotatoria);
-        vista.mostrarFilaEstatica(filaEstatica);
+#endif
 
-        int idVehiculo = vista.pedirVehiculoAMover(tablero);
-        if (idVehiculo == -1) break;  // entrada terminada (EOF)
-
-        controlador.jugarTurno(idVehiculo);
-    }
-
-    vista.mostrarResultadoFinal(controlador.getEstado());
+    // El controlador solo conoce IVista: no sabe si juega en consola o en SFML.
+    controlador.jugar(vista);
     return 0;
 }

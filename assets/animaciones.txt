@@ -1,0 +1,18 @@
+# Duracion y forma de cada animacion de la version grafica. Se puede cambiar sin recompilar.
+# ANIMACION <nombre> <duracion en segundos> <lineal|entrada|salida> <valor>
+#   entrada = arranca lento y acelera; salida = arranca rapido y frena al final.
+#
+# retroceso: el vehiculo se echa para atras antes de salir. valor = cuanto, en celdas.
+ANIMACION retroceso 0.12 salida 0.25
+# salida: sale a toda velocidad hasta fuera del tablero. valor = no se usa.
+ANIMACION salida 0.35 entrada 0
+# choque: avanza un poco y se devuelve porque algo lo bloquea. valor = cuanto avanza, en celdas.
+ANIMACION choque 0.30 lineal 0.20
+# pop: el vehiculo aparece en su zona o desaparece al llenarse. valor = tamano maximo del "pop".
+ANIMACION pop 0.30 lineal 1.35
+# giro: la fila rotatoria gira un puesto. valor = no se usa.
+ANIMACION giro 0.16 salida 0
+# abordar: el pasajero viaja del embarque al vehiculo. valor = no se usa.
+ANIMACION abordar 0.28 salida 0
+# llegada: llega un pasajero de la fila estatica al embarque. valor = tamano maximo del "pop".
+ANIMACION llegada 0.18 lineal 1.30

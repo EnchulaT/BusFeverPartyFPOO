@@ -31,18 +31,27 @@
 class CZonaParqueo
 {
   private:
-    int indice;
-    CVehiculo* vehiculoEstacionado;
+    int indice;                      ///< numero de la zona, de 0 a 3
+    CVehiculo* vehiculoEstacionado;  ///< nullptr si la zona esta libre (no es duenia)
 
   public:
+    /// @param indice Numero de la zona, de 0 a 3. Empieza libre.
     explicit CZonaParqueo(int indice);
 
+    /// @return El numero de la zona.
     int getIndice() const;
+    /// @return true si no hay ningun vehiculo.
     bool estaLibre() const;
+    /// @return El vehiculo estacionado, o nullptr si esta libre.
     CVehiculo* getVehiculoEstacionado() const;
 
-    // Devuelve false si la zona ya estaba ocupada (no reemplaza al vehiculo existente).
+    /**
+     * @brief Estaciona un vehiculo en la zona.
+     * @param vehiculo Vehiculo a estacionar.
+     * @return false si la zona ya estaba ocupada o 'vehiculo' es nullptr (no cambia nada).
+     */
     bool asignarVehiculo(CVehiculo* vehiculo);
+    /// Deja la zona libre, haya o no un vehiculo.
     void liberar();
 };
 

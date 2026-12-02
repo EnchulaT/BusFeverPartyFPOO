@@ -19,7 +19,7 @@
 using namespace std;
 
 /// Ancho (en caracteres) de cada celda al dibujar el tablero.
-const int ANCHO_CELDA = 5;
+const int ANCHO_CELDA = 6;
 
 /// Ancho de la columna donde se escribe el numero de cada fila.
 const int ANCHO_NUMERO_FILA = 3;
@@ -76,25 +76,39 @@ static string tipoATexto(TipoVehiculo tipo) {
 }
 
 /**
- * @brief Convierte la orientacion a texto.
- * @param orientacion Orientacion del vehiculo.
- * @return "horizontal" o "vertical".
+ * @brief Convierte la direccion a texto.
+ * @param direccion Direccion del vehiculo.
+ * @return "norte", "sur", "este" u "oeste".
  */
-static string orientacionATexto(Orientacion orientacion) {
-    if (orientacion == Orientacion::HORIZONTAL) return "horizontal";
-    return "vertical";
+static string direccionATexto(Direccion direccion) {
+    if (direccion == Direccion::NORTE) return "norte";
+    if (direccion == Direccion::SUR) return "sur";
+    if (direccion == Direccion::ESTE) return "este";
+    return "oeste";
+}
+
+/**
+ * @brief Flecha que se dibuja en el tablero para mostrar hacia donde sale un vehiculo.
+ * @param direccion Direccion del vehiculo.
+ * @return "^", "v", ">" o "<".
+ */
+static string direccionAFlecha(Direccion direccion) {
+    if (direccion == Direccion::NORTE) return "^";
+    if (direccion == Direccion::SUR) return "v";
+    if (direccion == Direccion::ESTE) return ">";
+    return "<";
 }
 
 /**
  * @brief Imprime en una sola linea los datos de un vehiculo (sin salto de linea).
- * @details Ejemplo de salida: "3 - BUS VERDE (vertical), pasajeros 0/4".
+ * @details Ejemplo de salida: "3 - BUS VERDE (sale por el sur), pasajeros 0/4".
  * @param vehiculo Vehiculo a imprimir (no puede ser nullptr).
  */
 static void imprimirVehiculo(const CVehiculo* vehiculo) {
     cout << vehiculo->getId() << " - "
          << tipoATexto(vehiculo->getTipo()) << " "
          << colorATexto(vehiculo->getColor())
-         << " (" << orientacionATexto(vehiculo->getOrientacion()) << "), "
+         << " (sale por el " << direccionATexto(vehiculo->getDireccion()) << "), "
          << "pasajeros " << vehiculo->getPasajerosActuales()
          << "/" << vehiculo->getCapacidadMaxima();
 }
@@ -102,12 +116,12 @@ static void imprimirVehiculo(const CVehiculo* vehiculo) {
 /**
  * @brief Busca que vehiculo ocupa una celda del tablero.
  * @details Revisa las celdas de cada vehiculo que siga en el tablero. Los
- *          vehiculos parqueados ya salieron, asi que se ignoran.
+ *          vehiculos parqueados o retirados ya salieron, asi que se ignoran.
  * @param tablero Tablero donde buscar.
  * @param fila Fila de la celda.
  * @param columna Columna de la celda.
- * @return La etiqueta del vehiculo (su id seguido del codigo de color, por
- *         ejemplo "1RO"), o "." si la celda esta libre.
+ * @return La etiqueta del vehiculo (su id, el codigo de color y una flecha con
+ *         su direccion, por ejemplo "1RO>"), o "." si la celda esta libre.
  */
 static string etiquetaDeCelda(const CTablero& tablero, int fila, int columna) {
     CPosicion buscada{fila, columna};
@@ -117,14 +131,15 @@ static string etiquetaDeCelda(const CTablero& tablero, int fila, int columna) {
     int cantidadVehiculos = vehiculos.size();
 
     for (int i = 0; i < cantidadVehiculos; i++) {
-        if (vehiculos[i]->estaEnParqueadero()) {
+        if (!vehiculos[i]->estaEnTablero()) {
             continue; // este vehiculo ya no esta en el tablero
         }
         vector<CPosicion> celdas = vehiculos[i]->celdasOcupadas();
         int cantidadCeldas = celdas.size();
         for (int j = 0; j < cantidadCeldas; j++) {
             if (celdas[j] == buscada) {
-                return to_string(vehiculos[i]->getId()) + colorACodigo(vehiculos[i]->getColor());
+                return to_string(vehiculos[i]->getId()) + colorACodigo(vehiculos[i]->getColor())
+                       + direccionAFlecha(vehiculos[i]->getDireccion());
             }
         }
     }
@@ -165,7 +180,7 @@ void CVistaConsola::mostrarTablero(const CTablero& tablero) const {
     const vector<unique_ptr<CVehiculo>>& vehiculos = tablero.getVehiculos();
     int cantidadVehiculos = vehiculos.size();
     for (int i = 0; i < cantidadVehiculos; i++) {
-        if (!vehiculos[i]->estaEnParqueadero()) {
+        if (vehiculos[i]->estaEnTablero()) {
             cout << "  ";
             imprimirVehiculo(vehiculos[i].get());
             cout << endl;
@@ -174,25 +189,23 @@ void CVistaConsola::mostrarTablero(const CTablero& tablero) const {
 }
 
 /**
- * @details Solo se puede consultar al pasajero que esta en la posicion de
- *          embarque, porque CFilaRotatoria no expone las demas posiciones.
+ * @details Muestra todas las posiciones en el orden en que llegan al
+ *          embarque. La primera (entre corchetes) es la de embarque y "-"
+ *          es un puesto vacio. Ejemplo: "[ROJO] AZUL - VERDE".
  */
 void CVistaConsola::mostrarFilaRotatoria(const CFilaRotatoria& filaRotatoria) const {
-    cout << endl << "Fila rotatoria (capacidad " << filaRotatoria.getCapacidad() << "): ";
+    cout << endl << "Fila rotatoria (embarque entre corchetes):";
 
-    if (filaRotatoria.estaVacia()) {
-        cout << "vacia" << endl;
-        return;
-    }
-
-    const CPasajero* enEmbarque = filaRotatoria.verPasajeroEnEmbarque();
-    if (enEmbarque != nullptr) {
-        cout << "en embarque: " << colorATexto(enEmbarque->getColor());
-    } else {
-        cout << "la posicion de embarque esta vacia";
-    }
-    if (filaRotatoria.estaLlena()) {
-        cout << " (llena)";
+    for (int i = 0; i < filaRotatoria.getCapacidad(); i++) {
+        const CPasajero* pasajero = filaRotatoria.verPasajeroEn(i);
+        string texto = "-";
+        if (pasajero != nullptr) {
+            texto = colorATexto(pasajero->getColor());
+        }
+        if (i == 0) {
+            texto = "[" + texto + "]";
+        }
+        cout << " " << texto;
     }
     cout << endl;
 }
@@ -268,6 +281,50 @@ void CVistaConsola::mostrarMensaje(const string& mensaje) const {
 }
 
 /**
+ * @details Solo imprime algo cuando el vehiculo NO se movio, para que el
+ *          jugador sepa por que.
+ */
+void CVistaConsola::mostrarResultadoMovimiento(ResultadoMovimiento resultado) const {
+    if (resultado == ResultadoMovimiento::ID_INVALIDO) {
+        cout << "Ese id no es de un vehiculo que siga en el tablero." << endl;
+    } else if (resultado == ResultadoMovimiento::BLOQUEADO) {
+        cout << "No se movio: hay otro vehiculo en el camino." << endl;
+    } else if (resultado == ResultadoMovimiento::SIN_ZONA_PARQUEO_LIBRE) {
+        cout << "No se movio: no hay zona de parqueo libre." << endl;
+    }
+}
+
+/**
+ * @details Cuenta lo que paso en el turno. Las zonas se muestran desde 1,
+ *          igual que en mostrarZonasParqueo().
+ * @param eventos Eventos del ultimo turno, en orden.
+ */
+void CVistaConsola::mostrarEventos(const vector<CEvento>& eventos) const {
+    int cantidadEventos = eventos.size();
+    for (int i = 0; i < cantidadEventos; i++) {
+        const CEvento& evento = eventos[i];
+        cout << "  ";
+        if (evento.tipo == TipoEvento::BUS_CHOCA) {
+            cout << "El vehiculo " << evento.idVehiculo << " choca y se queda en su sitio.";
+        } else if (evento.tipo == TipoEvento::BUS_SALE) {
+            cout << "El vehiculo " << evento.idVehiculo << " sale del tablero.";
+        } else if (evento.tipo == TipoEvento::BUS_PARQUEA) {
+            cout << "El vehiculo " << evento.idVehiculo << " se parquea en la zona " << evento.zona + 1 << ".";
+        } else if (evento.tipo == TipoEvento::PASAJERO_ABORDA) {
+            cout << "Un pasajero " << colorATexto(evento.color) << " sube al vehiculo " << evento.idVehiculo << ".";
+        } else if (evento.tipo == TipoEvento::FILA_RELLENA) {
+            cout << "Llega un pasajero " << colorATexto(evento.color) << " a la fila rotatoria.";
+        } else if (evento.tipo == TipoEvento::FILA_GIRA) {
+            cout << "La fila rotatoria gira.";
+        } else if (evento.tipo == TipoEvento::BUS_LLENO) {
+            cout << "El vehiculo " << evento.idVehiculo << " se lleno y se va: la zona "
+                 << evento.zona + 1 << " queda libre.";
+        }
+        cout << endl;
+    }
+}
+
+/**
  * @details Imprime un mensaje distinto segun el estado final de la partida.
  */
 void CVistaConsola::mostrarResultadoFinal(EstadoJuego estado) const {
@@ -279,4 +336,29 @@ void CVistaConsola::mostrarResultadoFinal(EstadoJuego estado) const {
     } else {
         cout << "La partida sigue en curso." << endl;
     }
+}
+
+// -----------------------------------------------------------------------------
+// Metodos de IVista: reutilizan los de arriba.
+// -----------------------------------------------------------------------------
+
+void CVistaConsola::mostrarEstado(const CTablero& tablero, const CFilaEstatica& filaEstatica,
+                                  const CFilaRotatoria& filaRotatoria) {
+    mostrarTablero(tablero);
+    mostrarZonasParqueo(tablero);
+    mostrarFilaRotatoria(filaRotatoria);
+    mostrarFilaEstatica(filaEstatica);
+}
+
+int CVistaConsola::leerAccion(const CTablero& tablero) {
+    return pedirVehiculoAMover(tablero);
+}
+
+void CVistaConsola::reproducirEventos(ResultadoMovimiento resultado, const vector<CEvento>& eventos) {
+    mostrarEventos(eventos);
+    mostrarResultadoMovimiento(resultado);
+}
+
+void CVistaConsola::mostrarFinal(EstadoJuego estado) {
+    mostrarResultadoFinal(estado);
 }

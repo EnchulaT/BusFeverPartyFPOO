@@ -10,9 +10,8 @@
  *     - Ser el duenio de la grilla (N x M), de TODOS los vehiculos colocados en
  *       ella y de las 4 zonas de parqueo.
  *     - Detectar colisiones entre vehiculos y con los bordes del tablero.
- *     - Ejecutar el movimiento de un vehiculo: avanzar en su eje mientras el
- *       camino este libre, hasta chocar, salir del tablero y parquear, o quedar
- *       bloqueado desde el primer paso.
+ *     - Ejecutar el movimiento de un vehiculo: sacarlo del tablero por el borde
+ *       al que mira y parquearlo, o dejarlo quieto si no puede.
  *   Colaboradores:
  *     - CVehiculo (y subclases CCarro/CBus): los administra.
  *     - CZonaParqueo: las 4 zonas, hijas del tablero.
@@ -24,15 +23,13 @@
  *     unique_ptr en agregarVehiculo y los libera automaticamente al destruirse).
  *   - agregarVehiculo() devuelve nullptr si la posicion inicial del vehiculo choca
  *     con otro vehiculo ya colocado o se sale del tablero (y no lo agrega).
- *   - moverVehiculo(id) debe documentar en el .cpp exactamente que hace en cada
- *     caso (ver ResultadoMovimiento en CTipos.h): si no existe el id, si el
- *     primer paso ya esta bloqueado, si avanza y queda a mitad de camino (segun
- *     las reglas del enunciado los vehiculos avanzan "hasta alcanzar la zona de
- *     parqueo": el equipo decide y documenta si eso es en un solo llamado o si
- *     se detiene si se bloquea antes de salir), y si sale pero no hay zona de
- *     parqueo libre.
- *   - Al parquear un vehiculo exitosamente, moverVehiculo() debe marcarlo con
- *     setEnParqueadero(true) y asignarlo a una zona libre (via CZonaParqueo).
+ *   - moverVehiculo(id) es "todo o nada" (ver ResultadoMovimiento en CTipos.h):
+ *       ID_INVALIDO            si no existe el id o el vehiculo ya no esta EN_TABLERO;
+ *       BLOQUEADO              si hay otro vehiculo en el camino hasta el borde;
+ *       SIN_ZONA_PARQUEO_LIBRE si el camino esta libre pero las 4 zonas estan ocupadas;
+ *       OK                     si sale: queda PARQUEADO en la primera zona libre.
+ *     En los tres primeros casos el vehiculo no cambia en nada.
+ *   - Solo los vehiculos EN_TABLERO ocupan celdas y pueden chocar.
  */
 #ifndef _CTABLERO_H_
 #define _CTABLERO_H_
@@ -44,38 +41,65 @@
 #include "CZonaParqueo.h"
 using namespace std;
 
+/// Cantidad fija de zonas de parqueo (dice el enunciado).
 const int CANTIDAD_ZONAS_PARQUEO = 4;
 
 class CTablero
 {
   private:
-    int filas;
-    int columnas;
-    vector<unique_ptr<CVehiculo>> vehiculos;
-    array<CZonaParqueo, CANTIDAD_ZONAS_PARQUEO> zonasParqueo;
+    int filas;                                                 ///< alto de la grilla
+    int columnas;                                              ///< ancho de la grilla
+    vector<unique_ptr<CVehiculo>> vehiculos;                   ///< todos, tambien los que ya salieron
+    array<CZonaParqueo, CANTIDAD_ZONAS_PARQUEO> zonasParqueo;  ///< zonas 0 a 3
 
   public:
+    /**
+     * @brief Crea un tablero vacio con las 4 zonas libres.
+     * @param filas Alto de la grilla.
+     * @param columnas Ancho de la grilla.
+     */
     CTablero(int filas, int columnas);
 
+    /// @return Cuantas filas tiene.
     int getFilas() const;
+    /// @return Cuantas columnas tiene.
     int getColumnas() const;
 
-    // Agrega el vehiculo al tablero y devuelve un puntero (no propietario) para usarlo.
-    // nullptr si su posicion inicial choca con otro vehiculo o con el borde del tablero.
+    /**
+     * @brief Pone un vehiculo en el tablero (el tablero se queda con su memoria).
+     * @param vehiculo Vehiculo a agregar.
+     * @return Un puntero para usarlo, o nullptr si es nullptr, su id ya existe, choca
+     *         con otro vehiculo o se sale del tablero (y no se agrega).
+     */
     CVehiculo* agregarVehiculo(unique_ptr<CVehiculo> vehiculo);
 
+    /**
+     * @param id Id del vehiculo buscado.
+     * @return El vehiculo (este donde este), o nullptr si no existe.
+     */
     CVehiculo* obtenerVehiculoPorId(int id) const;
+    /// @return Todos los vehiculos, en el orden en que se agregaron.
     const vector<unique_ptr<CVehiculo>>& getVehiculos() const;
 
-    // true si alguna celda ocupada en 'posicionesDestino' esta fuera del tablero o
-    // coincide con una celda ocupada por OTRO vehiculo distinto de 'vehiculo'.
+    /**
+     * @param vehiculo Vehiculo que quiere ocupar esas celdas (no choca consigo mismo).
+     * @param posicionesDestino Celdas a revisar.
+     * @return true si alguna celda esta fuera del tablero o la ocupa OTRO vehiculo EN_TABLERO.
+     */
     bool hayColision(const CVehiculo& vehiculo, const vector<CPosicion>& posicionesDestino) const;
 
-    // Intenta mover el vehiculo (ver reglas del contrato arriba).
+    /**
+     * @brief Intenta sacar un vehiculo por el borde al que mira (todo o nada).
+     * @param idVehiculo Id del vehiculo a mover.
+     * @return Que paso (ver reglas del contrato arriba).
+     */
     ResultadoMovimiento moverVehiculo(int idVehiculo);
 
+    /// @return Las 4 zonas, para modificarlas (lo usa el controlador).
     array<CZonaParqueo, CANTIDAD_ZONAS_PARQUEO>& getZonasParqueo();
+    /// @return Las 4 zonas, solo para consultar (lo usa la vista).
     const array<CZonaParqueo, CANTIDAD_ZONAS_PARQUEO>& getZonasParqueo() const;
+    /// @return true si ninguna zona esta libre.
     bool todasLasZonasOcupadas() const;
 };
 

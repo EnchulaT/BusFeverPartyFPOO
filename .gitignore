@@ -3,3 +3,6 @@ build/
 *.d
 *.exe
 busfeverparty
+busfeverparty_sfml
+docs/doxygen/
+.DS_Store
