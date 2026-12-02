@@ -40,9 +40,9 @@ using namespace std;
 // Crea el vehiculo concreto (CCarro o CBus) a partir de los datos leidos del nivel.
 static unique_ptr<CVehiculo> crearVehiculo(int id, const CVehiculoDatos& datos) {
     if (datos.tipo == TipoVehiculo::BUS) {
-        return make_unique<CBus>(id, datos.color, datos.orientacion, datos.largo, datos.capacidad, datos.posicion);
+        return make_unique<CBus>(id, datos.color, datos.direccion, datos.largo, datos.capacidad, datos.posicion);
     }
-    return make_unique<CCarro>(id, datos.color, datos.orientacion, datos.largo, datos.capacidad, datos.posicion);
+    return make_unique<CCarro>(id, datos.color, datos.direccion, datos.largo, datos.capacidad, datos.posicion);
 }
 
 // Capacidad de la fila rotatoria. El equipo puede ajustarla o leerla del nivel

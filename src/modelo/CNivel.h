@@ -25,7 +25,7 @@ struct CVehiculoDatos {
     TipoVehiculo tipo;
     Color color;
     CPosicion posicion;
-    Orientacion orientacion;
+    Direccion direccion;
     int largo;
     int capacidad;
 };

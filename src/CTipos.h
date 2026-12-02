@@ -3,7 +3,7 @@
  * @brief Tipos y enumeraciones compartidas por todo el proyecto Bus Fever Party!
  *
  * @details
- * Este archivo centraliza los "vocabularios" comunes (colores, orientacion, tipos de
+ * Este archivo centraliza los "vocabularios" comunes (colores, direccion, tipos de
  * vehiculo, estado de la partida) para que todos los modulos (modelo, vista, controlador)
  * hablen el mismo idioma. No contiene logica de negocio.
  *
@@ -29,10 +29,21 @@ enum class Color {
     CYAN
 };
 
-// Eje sobre el que se puede mover un vehiculo (fijo desde su creacion).
-enum class Orientacion {
-    HORIZONTAL,
-    VERTICAL
+// Hacia donde mira un vehiculo (fija desde su creacion). Solo avanza en esa
+// direccion y sale del tablero por ese borde. ESTE/OESTE = horizontal.
+enum class Direccion {
+    NORTE,
+    SUR,
+    ESTE,
+    OESTE
+};
+
+// Donde esta un vehiculo: en el tablero, en una zona de parqueo, o ya se fue
+// (se lleno y dejo libre su zona).
+enum class EstadoVehiculo {
+    EN_TABLERO,
+    PARQUEADO,
+    RETIRADO
 };
 
 // Tipo de vehiculo (determina tamanio/capacidad tipicos, ver CCarro y CBus).
@@ -50,10 +61,10 @@ enum class EstadoJuego {
 
 // Resultado de intentar mover un vehiculo (CTablero::moverVehiculo / CControladorJuego::jugarTurno).
 enum class ResultadoMovimiento {
-    OK,                  // el vehiculo se movio (o llego a una zona de parqueo)
-    ID_INVALIDO,          // no existe un vehiculo con ese id
-    BLOQUEADO,            // no se movio ni una celda: el camino esta obstruido desde el inicio
-    SIN_ZONA_PARQUEO_LIBRE // el vehiculo llego al borde del tablero pero no hay zona de parqueo libre
+    OK,                    // el vehiculo salio del tablero y quedo en una zona de parqueo
+    ID_INVALIDO,           // no hay un vehiculo con ese id en el tablero
+    BLOQUEADO,             // no se movio: hay otro vehiculo en el camino hasta el borde
+    SIN_ZONA_PARQUEO_LIBRE // no se movio: el camino esta libre pero no hay zona de parqueo libre
 };
 
 #endif

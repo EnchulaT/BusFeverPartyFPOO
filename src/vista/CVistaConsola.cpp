@@ -19,7 +19,7 @@
 using namespace std;
 
 /// Ancho (en caracteres) de cada celda al dibujar el tablero.
-const int ANCHO_CELDA = 5;
+const int ANCHO_CELDA = 6;
 
 /// Ancho de la columna donde se escribe el numero de cada fila.
 const int ANCHO_NUMERO_FILA = 3;
@@ -76,25 +76,39 @@ static string tipoATexto(TipoVehiculo tipo) {
 }
 
 /**
- * @brief Convierte la orientacion a texto.
- * @param orientacion Orientacion del vehiculo.
- * @return "horizontal" o "vertical".
+ * @brief Convierte la direccion a texto.
+ * @param direccion Direccion del vehiculo.
+ * @return "norte", "sur", "este" u "oeste".
  */
-static string orientacionATexto(Orientacion orientacion) {
-    if (orientacion == Orientacion::HORIZONTAL) return "horizontal";
-    return "vertical";
+static string direccionATexto(Direccion direccion) {
+    if (direccion == Direccion::NORTE) return "norte";
+    if (direccion == Direccion::SUR) return "sur";
+    if (direccion == Direccion::ESTE) return "este";
+    return "oeste";
+}
+
+/**
+ * @brief Flecha que se dibuja en el tablero para mostrar hacia donde sale un vehiculo.
+ * @param direccion Direccion del vehiculo.
+ * @return "^", "v", ">" o "<".
+ */
+static string direccionAFlecha(Direccion direccion) {
+    if (direccion == Direccion::NORTE) return "^";
+    if (direccion == Direccion::SUR) return "v";
+    if (direccion == Direccion::ESTE) return ">";
+    return "<";
 }
 
 /**
  * @brief Imprime en una sola linea los datos de un vehiculo (sin salto de linea).
- * @details Ejemplo de salida: "3 - BUS VERDE (vertical), pasajeros 0/4".
+ * @details Ejemplo de salida: "3 - BUS VERDE (sale por el sur), pasajeros 0/4".
  * @param vehiculo Vehiculo a imprimir (no puede ser nullptr).
  */
 static void imprimirVehiculo(const CVehiculo* vehiculo) {
     cout << vehiculo->getId() << " - "
          << tipoATexto(vehiculo->getTipo()) << " "
          << colorATexto(vehiculo->getColor())
-         << " (" << orientacionATexto(vehiculo->getOrientacion()) << "), "
+         << " (sale por el " << direccionATexto(vehiculo->getDireccion()) << "), "
          << "pasajeros " << vehiculo->getPasajerosActuales()
          << "/" << vehiculo->getCapacidadMaxima();
 }
@@ -102,12 +116,12 @@ static void imprimirVehiculo(const CVehiculo* vehiculo) {
 /**
  * @brief Busca que vehiculo ocupa una celda del tablero.
  * @details Revisa las celdas de cada vehiculo que siga en el tablero. Los
- *          vehiculos parqueados ya salieron, asi que se ignoran.
+ *          vehiculos parqueados o retirados ya salieron, asi que se ignoran.
  * @param tablero Tablero donde buscar.
  * @param fila Fila de la celda.
  * @param columna Columna de la celda.
- * @return La etiqueta del vehiculo (su id seguido del codigo de color, por
- *         ejemplo "1RO"), o "." si la celda esta libre.
+ * @return La etiqueta del vehiculo (su id, el codigo de color y una flecha con
+ *         su direccion, por ejemplo "1RO>"), o "." si la celda esta libre.
  */
 static string etiquetaDeCelda(const CTablero& tablero, int fila, int columna) {
     CPosicion buscada{fila, columna};
@@ -117,14 +131,15 @@ static string etiquetaDeCelda(const CTablero& tablero, int fila, int columna) {
     int cantidadVehiculos = vehiculos.size();
 
     for (int i = 0; i < cantidadVehiculos; i++) {
-        if (vehiculos[i]->estaEnParqueadero()) {
+        if (!vehiculos[i]->estaEnTablero()) {
             continue; // este vehiculo ya no esta en el tablero
         }
         vector<CPosicion> celdas = vehiculos[i]->celdasOcupadas();
         int cantidadCeldas = celdas.size();
         for (int j = 0; j < cantidadCeldas; j++) {
             if (celdas[j] == buscada) {
-                return to_string(vehiculos[i]->getId()) + colorACodigo(vehiculos[i]->getColor());
+                return to_string(vehiculos[i]->getId()) + colorACodigo(vehiculos[i]->getColor())
+                       + direccionAFlecha(vehiculos[i]->getDireccion());
             }
         }
     }
@@ -165,7 +180,7 @@ void CVistaConsola::mostrarTablero(const CTablero& tablero) const {
     const vector<unique_ptr<CVehiculo>>& vehiculos = tablero.getVehiculos();
     int cantidadVehiculos = vehiculos.size();
     for (int i = 0; i < cantidadVehiculos; i++) {
-        if (!vehiculos[i]->estaEnParqueadero()) {
+        if (vehiculos[i]->estaEnTablero()) {
             cout << "  ";
             imprimirVehiculo(vehiculos[i].get());
             cout << endl;

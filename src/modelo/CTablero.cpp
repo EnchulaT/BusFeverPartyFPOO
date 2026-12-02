@@ -6,13 +6,6 @@ static bool celdaDentro(const CPosicion& celda, int filas, int columnas) {
            celda.columna >= 0 && celda.columna < columnas;
 }
 
-static bool sigueEnElGrid(const CVehiculo& vehiculo, int filas, int columnas) {
-    if (vehiculo.estaEnParqueadero()) {
-        return false;
-    }
-    return celdaDentro(vehiculo.getPosicion(), filas, columnas);
-}
-
 CTablero::CTablero(int filas_, int columnas_)
     : filas(filas_), columnas(columnas_),
       zonasParqueo{ CZonaParqueo(0), CZonaParqueo(1), CZonaParqueo(2), CZonaParqueo(3) } {
@@ -66,7 +59,7 @@ bool CTablero::hayColision(const CVehiculo& vehiculo, const vector<CPosicion>& p
 
         for (int i = 0; i < cantidadVehiculos; i++) {
             const CVehiculo* otro = vehiculos[i].get();
-            if (otro == &vehiculo || !sigueEnElGrid(*otro, filas, columnas)) {
+            if (otro == &vehiculo || !otro->estaEnTablero()) {
                 continue;
             }
             vector<CPosicion> celdasOtro = otro->celdasOcupadas();
@@ -82,25 +75,33 @@ bool CTablero::hayColision(const CVehiculo& vehiculo, const vector<CPosicion>& p
 }
 
 // Todo o nada: solo sale si TODO el camino hasta el borde esta libre y hay zona.
-// Horizontal avanza a la derecha y vertical hacia abajo.
 ResultadoMovimiento CTablero::moverVehiculo(int idVehiculo) {
     CVehiculo* vehiculo = obtenerVehiculoPorId(idVehiculo);
-    if (vehiculo == nullptr || !sigueEnElGrid(*vehiculo, filas, columnas)) {
+    if (vehiculo == nullptr || !vehiculo->estaEnTablero()) {
         return ResultadoMovimiento::ID_INVALIDO;
     }
 
+    Direccion direccion = vehiculo->getDireccion();
+    int pasoFila = 0;
+    int pasoColumna = 0;
+    if (direccion == Direccion::NORTE) pasoFila = -1;
+    if (direccion == Direccion::SUR)   pasoFila = 1;
+    if (direccion == Direccion::ESTE)  pasoColumna = 1;
+    if (direccion == Direccion::OESTE) pasoColumna = -1;
+
+    // El frente es la primera celda si mira al NORTE u OESTE, y la ultima si no.
     vector<CPosicion> celdas = vehiculo->celdasOcupadas();
     CPosicion frente = celdas[celdas.size() - 1];
+    if (direccion == Direccion::NORTE || direccion == Direccion::OESTE) {
+        frente = celdas[0];
+    }
 
     vector<CPosicion> camino;
-    if (vehiculo->getOrientacion() == Orientacion::HORIZONTAL) {
-        for (int c = frente.columna + 1; c < columnas; c++) {
-            camino.push_back(CPosicion{frente.fila, c});
-        }
-    } else {
-        for (int f = frente.fila + 1; f < filas; f++) {
-            camino.push_back(CPosicion{f, frente.columna});
-        }
+    CPosicion siguiente{frente.fila + pasoFila, frente.columna + pasoColumna};
+    while (celdaDentro(siguiente, filas, columnas)) {
+        camino.push_back(siguiente);
+        siguiente.fila += pasoFila;
+        siguiente.columna += pasoColumna;
     }
 
     if (hayColision(*vehiculo, camino)) {
@@ -119,18 +120,7 @@ ResultadoMovimiento CTablero::moverVehiculo(int idVehiculo) {
     }
 
     zonasParqueo[zonaLibre].asignarVehiculo(vehiculo);
-    vehiculo->setEnParqueadero(true);
-
-    // Queda fuera del grid: asi no estorba ni se puede volver a mover,
-    // aunque el controlador le quite la marca de parqueado cuando se llena.
-    CPosicion afuera = vehiculo->getPosicion();
-    if (vehiculo->getOrientacion() == Orientacion::HORIZONTAL) {
-        afuera.columna = columnas;
-    } else {
-        afuera.fila = filas;
-    }
-    vehiculo->setPosicion(afuera);
-
+    vehiculo->setEstado(EstadoVehiculo::PARQUEADO);
     return ResultadoMovimiento::OK;
 }
 

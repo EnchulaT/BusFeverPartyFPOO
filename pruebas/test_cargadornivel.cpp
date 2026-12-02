@@ -24,7 +24,7 @@ bool rechaza(const string& contenido) {
 }
 
 const string TABLERO_OK   = "TABLERO 6 6\n";
-const string VEHICULO_OK  = "VEHICULO CARRO ROJO 0 0 H 1 2\n";
+const string VEHICULO_OK  = "VEHICULO CARRO ROJO 0 0 E 1 2\n";
 const string PASAJEROS_OK = "PASAJEROS ROJO 2\n";
 
 int main() {
@@ -50,13 +50,13 @@ int main() {
         CHECK(n1.vehiculos[0].tipo == TipoVehiculo::CARRO);
         CHECK(n1.vehiculos[0].color == Color::ROJO);
         CHECK(n1.vehiculos[0].posicion == (CPosicion{0, 0}));
-        CHECK(n1.vehiculos[0].orientacion == Orientacion::HORIZONTAL);
+        CHECK(n1.vehiculos[0].direccion == Direccion::ESTE);
         CHECK_EQ(n1.vehiculos[0].largo, 1);
         CHECK_EQ(n1.vehiculos[0].capacidad, 2);
         CHECK(n1.vehiculos[2].tipo == TipoVehiculo::BUS);
         CHECK(n1.vehiculos[2].color == Color::VERDE);
         CHECK(n1.vehiculos[2].posicion == (CPosicion{3, 1}));
-        CHECK(n1.vehiculos[2].orientacion == Orientacion::VERTICAL);
+        CHECK(n1.vehiculos[2].direccion == Direccion::SUR);
         CHECK_EQ(n1.vehiculos[2].largo, 2);
         CHECK_EQ(n1.vehiculos[2].capacidad, 4);
         CHECK(n1.secuenciaPasajeros[0] == Color::ROJO);
@@ -89,7 +89,7 @@ int main() {
         "\n"
         "   TABLERO   4    5  \r\n"
         "\t# comentario con sangria\r\n"
-        "VEHICULO BUS AZUL 1 0 V 3 4\r\n"
+        "VEHICULO BUS AZUL 1 0 S 3 4\r\n"
         "   \n"
         "PASAJEROS AZUL 3\r\n"
         "PASAJEROS AZUL 1\n"), flexible));
@@ -105,6 +105,21 @@ int main() {
     CHECK_EQ((int)reutilizado.vehiculos.size(), 3);
     CHECK_EQ((int)reutilizado.secuenciaPasajeros.size(), 8);
 
+    SECCION("cargar() - las cuatro direcciones");
+    CNivel direcciones;
+    CHECK(cargador.cargar(crearArchivo(TABLERO_OK +
+        "VEHICULO CARRO ROJO 0 0 N 1 2\n"
+        "VEHICULO CARRO ROJO 1 0 S 1 2\n"
+        "VEHICULO CARRO ROJO 2 0 E 1 2\n"
+        "VEHICULO CARRO ROJO 3 0 O 1 2\n" + PASAJEROS_OK), direcciones));
+    CHECK_EQ((int)direcciones.vehiculos.size(), 4);
+    if (direcciones.vehiculos.size() == 4) {
+        CHECK(direcciones.vehiculos[0].direccion == Direccion::NORTE);
+        CHECK(direcciones.vehiculos[1].direccion == Direccion::SUR);
+        CHECK(direcciones.vehiculos[2].direccion == Direccion::ESTE);
+        CHECK(direcciones.vehiculos[3].direccion == Direccion::OESTE);
+    }
+
     SECCION("cargar() - mal formado: linea TABLERO");
     CHECK(rechaza("TABLERO 0 6\n" + VEHICULO_OK + PASAJEROS_OK));
     CHECK(rechaza("TABLERO 6 -2\n" + VEHICULO_OK + PASAJEROS_OK));
@@ -115,19 +130,22 @@ int main() {
     CHECK(rechaza(TABLERO_OK + TABLERO_OK + VEHICULO_OK + PASAJEROS_OK));
 
     SECCION("cargar() - mal formado: linea VEHICULO");
-    CHECK(rechaza(TABLERO_OK + "VEHICULO MOTO ROJO 0 0 H 1 2\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO GRIS 0 0 H 1 2\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO rojo 0 0 H 1 2\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO MOTO ROJO 0 0 E 1 2\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO GRIS 0 0 E 1 2\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO rojo 0 0 E 1 2\n" + PASAJEROS_OK));
     CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 X 1 2\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 H 1\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 H 1 2 9\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO a 0 H 1 2\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO -1 0 H 1 2\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 H 0 2\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 H 1 0\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO BUS ROJO 0 5 H 2 4\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO BUS ROJO 4 0 V 3 4\n" + PASAJEROS_OK));
-    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 6 0 H 1 2\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 H 1 2\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO BUS ROJO 0 5 O 2 4\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO BUS ROJO 5 0 N 2 4\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 E 1\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 E 1 2 9\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO a 0 E 1 2\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO -1 0 E 1 2\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 E 0 2\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 0 0 E 1 0\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO BUS ROJO 0 5 E 2 4\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO BUS ROJO 4 0 S 3 4\n" + PASAJEROS_OK));
+    CHECK(rechaza(TABLERO_OK + "VEHICULO CARRO ROJO 6 0 E 1 2\n" + PASAJEROS_OK));
     CHECK(rechaza(TABLERO_OK + PASAJEROS_OK));
 
     SECCION("cargar() - mal formado: linea PASAJEROS");
