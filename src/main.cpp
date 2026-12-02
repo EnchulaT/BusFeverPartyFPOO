@@ -17,8 +17,7 @@
     equipo, si necesitan ajustar el 'cableado' (por ejemplo la ruta del nivel por
     defecto) esta bien que lo modifiquen y avisen al resto.
 
-    Mientras los modulos sigan siendo STUB esto COMPILA pero el juego no hace
-    nada util todavia: es normal, es el punto de partida.
+    Uso: ./busfeverparty [ruta del nivel]   (por defecto niveles/nivel1.txt)
 */
 #include <iostream>
 #include <memory>

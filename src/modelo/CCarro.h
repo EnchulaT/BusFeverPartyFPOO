@@ -25,7 +25,9 @@
 class CCarro : public CVehiculo
 {
   public:
+    /// Mismos datos que CVehiculo::CVehiculo.
     CCarro(int id, Color color, Direccion direccion, int largo, int capacidadMaxima, CPosicion posicion);
+    /// @return Siempre TipoVehiculo::CARRO.
     TipoVehiculo getTipo() const override;
 };
 

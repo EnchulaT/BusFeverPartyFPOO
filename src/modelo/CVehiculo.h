@@ -43,43 +43,69 @@ using namespace std;
 class CVehiculo
 {
   protected:
-    int id;
-    Color color;
-    Direccion direccion;
-    int largo;              // cuantas celdas ocupa
-    int capacidadMaxima;
-    int pasajerosActuales;
-    CPosicion posicion;      // celda de menor fila y columna (ver contrato)
-    EstadoVehiculo estado;
+    int id;                 ///< numero que escribe el jugador para moverlo
+    Color color;            ///< solo suben pasajeros de este color
+    Direccion direccion;    ///< borde por donde sale (no cambia)
+    int largo;              ///< cuantas celdas ocupa
+    int capacidadMaxima;    ///< cuantos pasajeros caben
+    int pasajerosActuales;  ///< cuantos han subido
+    CPosicion posicion;     ///< celda de menor fila y columna (ver contrato)
+    EstadoVehiculo estado;  ///< en el tablero, parqueado o retirado
 
   public:
+    /**
+     * @brief Crea un vehiculo vacio y EN_TABLERO.
+     * @param id Numero unico del vehiculo.
+     * @param color Color del vehiculo.
+     * @param direccion Borde por donde sale.
+     * @param largo Cuantas celdas ocupa.
+     * @param capacidadMaxima Cuantos pasajeros caben.
+     * @param posicion Celda de menor fila y columna.
+     */
     CVehiculo(int id, Color color, Direccion direccion, int largo, int capacidadMaxima, CPosicion posicion);
     virtual ~CVehiculo() = default;
 
-    // Cada subclase indica que tipo de vehiculo es.
+    /// @return El tipo concreto (cada subclase da el suyo).
     virtual TipoVehiculo getTipo() const = 0;
 
+    /// @return El id del vehiculo.
     int getId() const;
+    /// @return El color del vehiculo.
     Color getColor() const;
+    /// @return Hacia donde mira el vehiculo.
     Direccion getDireccion() const;
+    /// @return true si mira al ESTE o al OESTE.
     bool esHorizontal() const;
+    /// @return Cuantas celdas ocupa.
     int getLargo() const;
+    /// @return Cuantos pasajeros caben.
     int getCapacidadMaxima() const;
+    /// @return Cuantos pasajeros han subido.
     int getPasajerosActuales() const;
+    /// @return true si ya no caben mas pasajeros.
     bool estaLleno() const;
 
+    /// @return La celda de menor fila y columna.
     CPosicion getPosicion() const;
+    /// @param nuevaPosicion Nueva celda de menor fila y columna.
     void setPosicion(const CPosicion& nuevaPosicion);
 
-    // Todas las celdas que ocupa el vehiculo en el tablero (ver nota del contrato).
+    /// @return Todas las celdas que ocupa, en orden (ver nota del contrato).
     vector<CPosicion> celdasOcupadas() const;
 
+    /// @return Donde esta el vehiculo ahora.
     EstadoVehiculo getEstado() const;
+    /// @param nuevoEstado Lo usan CTablero (PARQUEADO) y CControladorJuego (RETIRADO).
     void setEstado(EstadoVehiculo nuevoEstado);
+    /// @return true si sigue en la grilla.
     bool estaEnTablero() const;
+    /// @return true si esta en una zona de parqueo.
     bool estaEnParqueadero() const;
 
-    // Sube un pasajero si hay cupo. Devuelve false si el vehiculo ya estaba lleno.
+    /**
+     * @brief Sube un pasajero si hay cupo.
+     * @return false si el vehiculo ya estaba lleno (no cambia nada).
+     */
     bool subirPasajero();
 };
 

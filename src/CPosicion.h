@@ -14,13 +14,16 @@
 #ifndef _CPOSICION_H_
 #define _CPOSICION_H_
 
+/// Una celda del tablero. La fila 0 es la de arriba y la columna 0 la de la izquierda.
 struct CPosicion {
-    int fila;
-    int columna;
+    int fila;    ///< fila de la celda (crece hacia abajo)
+    int columna; ///< columna de la celda (crece hacia la derecha)
 
+    /// true si las dos posiciones son la misma celda.
     bool operator==(const CPosicion& otra) const {
         return fila == otra.fila && columna == otra.columna;
     }
+    /// true si son celdas distintas.
     bool operator!=(const CPosicion& otra) const {
         return !(*this == otra);
     }
