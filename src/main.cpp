@@ -58,7 +58,11 @@ int main(int argc, char* argv[]) {
     CTablero tablero(nivel.filas, nivel.columnas);
     int siguienteId = 1;
     for (const CVehiculoDatos& datos : nivel.vehiculos) {
-        tablero.agregarVehiculo(crearVehiculo(siguienteId, datos));
+        // nullptr = el vehiculo choca con otro o se sale del tablero: el nivel esta mal hecho.
+        if (tablero.agregarVehiculo(crearVehiculo(siguienteId, datos)) == nullptr) {
+            cerr << "El vehiculo " << siguienteId << " del nivel choca con otro: " << rutaNivel << endl;
+            return 1;
+        }
         siguienteId++;
     }
 
@@ -87,7 +91,9 @@ int main(int argc, char* argv[]) {
         int idVehiculo = vista.pedirVehiculoAMover(tablero);
         if (idVehiculo == -1) break;  // entrada terminada (EOF)
 
-        controlador.jugarTurno(idVehiculo);
+        ResultadoMovimiento resultado = controlador.jugarTurno(idVehiculo);
+        vista.mostrarEventos(controlador.getEventosUltimoTurno());
+        vista.mostrarResultadoMovimiento(resultado);
     }
 
     vista.mostrarResultadoFinal(controlador.getEstado());
