@@ -55,7 +55,7 @@ src/
     CVistaConsola.*     interfaz de consola (CONTRATO)
 pruebas/                minitest.h + un test_<modulo>.cpp por modulo
 niveles/                archivos .txt de nivel (nivel1, nivel2, nivel3: dificultad creciente)
-docs/                   diagrama de clases UML y plantilla para fragmentos
+docs/                   diagrama de clases UML, tarjetas CRC e informe tecnico (POO y SOLID)
 ```
 
 ## Compilar y correr
@@ -69,6 +69,9 @@ make run-tablero  # corre solo pruebas/test_tablero.cpp (cambie 'tablero' por su
 ```
 
 Requieren `g++` (C++17) y `make`.
+
+Para generar la documentacion Doxygen (si tienen `doxygen` instalado): `doxygen` en la
+raiz del repositorio. Queda en `docs/doxygen/html/index.html`.
 
 ## Formato del archivo de nivel (.txt)
 
