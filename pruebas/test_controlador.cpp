@@ -22,6 +22,35 @@ bool esEvento(const CEvento& evento, TipoEvento tipo, int idVehiculo, int zona) 
     return evento.tipo == tipo && evento.idVehiculo == idVehiculo && evento.zona == zona;
 }
 
+// Vista falsa para probar jugar(): entrega jugadas ya escritas y cuenta lo que le piden.
+class CVistaFalsa : public IVista {
+  public:
+    vector<int> jugadas;
+    int usadas = 0;
+    int vecesEstado = 0;
+    vector<ResultadoMovimiento> resultados;
+    bool llamoFinal = false;
+    EstadoJuego estadoFinal = EstadoJuego::EN_CURSO;
+
+    void mostrarEstado(const CTablero&, const CFilaEstatica&, const CFilaRotatoria&) override {
+        vecesEstado++;
+    }
+    int leerAccion(const CTablero&) override {
+        if (usadas == (int)jugadas.size()) {
+            return -1;
+        }
+        usadas++;
+        return jugadas[usadas - 1];
+    }
+    void reproducirEventos(ResultadoMovimiento resultado, const vector<CEvento>&) override {
+        resultados.push_back(resultado);
+    }
+    void mostrarFinal(EstadoJuego estado) override {
+        llamoFinal = true;
+        estadoFinal = estado;
+    }
+};
+
 int main() {
     SECCION("CControladorJuego - estado inicial EN_CURSO");
     CTablero tablero(6, 6);
@@ -56,18 +85,20 @@ int main() {
     CHECK(esColor(r1.verPasajeroEn(2), Color::AZUL));
     CHECK(c1.getEstado() == EstadoJuego::EN_CURSO);
 
-    SECCION("getEventosUltimoTurno() - sale, parquea, aborda, gira y se llena");
+    SECCION("getEventosUltimoTurno() - sale, parquea, aborda, rellena, gira y se llena");
     const vector<CEvento>& ev1 = c1.getEventosUltimoTurno();
-    CHECK_EQ((int)ev1.size(), 7);
+    CHECK_EQ((int)ev1.size(), 8);
     CHECK(esEvento(ev1[0], TipoEvento::BUS_SALE, 1, -1));
     CHECK(esEvento(ev1[1], TipoEvento::BUS_PARQUEA, 1, 0));
     CHECK(ev1[1].color == Color::ROJO);
     CHECK(esEvento(ev1[2], TipoEvento::PASAJERO_ABORDA, 1, 0));
     CHECK(ev1[2].color == Color::ROJO);
-    CHECK(ev1[3].tipo == TipoEvento::FILA_GIRA);
+    CHECK(ev1[3].tipo == TipoEvento::FILA_RELLENA);
+    CHECK(ev1[3].color == Color::VERDE);
     CHECK(ev1[4].tipo == TipoEvento::FILA_GIRA);
-    CHECK(esEvento(ev1[5], TipoEvento::PASAJERO_ABORDA, 1, 0));
-    CHECK(esEvento(ev1[6], TipoEvento::BUS_LLENO, 1, 0));
+    CHECK(ev1[5].tipo == TipoEvento::FILA_GIRA);
+    CHECK(esEvento(ev1[6], TipoEvento::PASAJERO_ABORDA, 1, 0));
+    CHECK(esEvento(ev1[7], TipoEvento::BUS_LLENO, 1, 0));
 
     SECCION("ejecutarCicloEmbarque() llamado directo, con un vehiculo ya parqueado");
     CTablero t4(3, 3);
@@ -84,8 +115,10 @@ int main() {
     CHECK(r4.verPasajeroEnEmbarque() == nullptr);
     CHECK(esColor(r4.verPasajeroEn(1), Color::AZUL));
     CHECK(e4.estaVacia());
-    CHECK_EQ((int)c4.getEventosUltimoTurno().size(), 2);
-    CHECK(esEvento(c4.getEventosUltimoTurno()[1], TipoEvento::PASAJERO_ABORDA, 1, 2));
+    CHECK_EQ((int)c4.getEventosUltimoTurno().size(), 3);
+    CHECK(c4.getEventosUltimoTurno()[1].tipo == TipoEvento::FILA_RELLENA);
+    CHECK(c4.getEventosUltimoTurno()[1].color == Color::VERDE);
+    CHECK(esEvento(c4.getEventosUltimoTurno()[2], TipoEvento::PASAJERO_ABORDA, 1, 2));
     CHECK(c4.getEstado() == EstadoJuego::EN_CURSO);
 
     SECCION("jugarTurno() bloqueado no toca las filas");
@@ -136,6 +169,40 @@ int main() {
     CHECK(c3.verificarDerrota());
     CHECK(c3.getEstado() == EstadoJuego::PERDIDO);
     CHECK(c3.jugarTurno(1) == ResultadoMovimiento::ID_INVALIDO);
+
+    SECCION("jugar() - partida completa con una vista falsa, hasta ganar");
+    CTablero t5(4, 4);
+    t5.agregarVehiculo(make_unique<CCarro>(1, Color::ROJO, Direccion::ESTE, 1, 2, CPosicion{0, 0}));
+    t5.agregarVehiculo(make_unique<CCarro>(2, Color::AZUL, Direccion::ESTE, 1, 2, CPosicion{0, 3}));
+    CFilaEstatica e5(vector<CPasajero>{ CPasajero(Color::ROJO), CPasajero(Color::ROJO) });
+    CFilaRotatoria r5(2);
+    llenar(r5, e5);
+    CControladorJuego c5(t5, e5, r5);
+    CVistaFalsa falsa;
+    falsa.jugadas = {1, 2, 1, 2};
+    c5.jugar(falsa);
+    CHECK(c5.getEstado() == EstadoJuego::GANADO);
+    CHECK_EQ(falsa.usadas, 3);
+    CHECK_EQ((int)falsa.resultados.size(), 3);
+    CHECK(falsa.resultados[0] == ResultadoMovimiento::BLOQUEADO);
+    CHECK(falsa.resultados[2] == ResultadoMovimiento::OK);
+    CHECK_EQ(falsa.vecesEstado, 4);
+    CHECK(falsa.llamoFinal);
+    CHECK(falsa.estadoFinal == EstadoJuego::GANADO);
+
+    SECCION("jugar() - el jugador sale antes (la vista devuelve -1)");
+    CTablero t6(4, 4);
+    t6.agregarVehiculo(make_unique<CCarro>(1, Color::ROJO, Direccion::ESTE, 1, 2, CPosicion{0, 0}));
+    CFilaEstatica e6(vector<CPasajero>{ CPasajero(Color::ROJO) });
+    CFilaRotatoria r6(2);
+    llenar(r6, e6);
+    CControladorJuego c6(t6, e6, r6);
+    CVistaFalsa sinJugadas;
+    c6.jugar(sinJugadas);
+    CHECK(c6.getEstado() == EstadoJuego::EN_CURSO);
+    CHECK_EQ((int)sinJugadas.resultados.size(), 0);
+    CHECK_EQ(sinJugadas.vecesEstado, 2);
+    CHECK(sinJugadas.estadoFinal == EstadoJuego::EN_CURSO);
 
     return RESUMEN();
 }

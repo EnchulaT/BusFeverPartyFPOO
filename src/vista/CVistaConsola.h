@@ -5,7 +5,7 @@
  * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
  *
  * Estandar CRC:
- *   Clase: CVistaConsola
+ *   Clase: CVistaConsola (implementa IVista)
  *   Responsabilidades:
  *     - TODA la interaccion por consola: mostrar el tablero, las filas de
  *       pasajeros, las zonas de parqueo; pedir al usuario que vehiculo mover;
@@ -15,6 +15,7 @@
  *   Colaboradores:
  *     - CTablero, CFilaEstatica, CFilaRotatoria, CControladorJuego: de ahi lee
  *       todo lo que muestra.
+ *     - IVista: la interfaz que implementa para que el controlador la use.
  *
  * REGLAS DEL CONTRATO:
  *   - No se exige una representacion grafica elaborada: puede ser tan simple
@@ -35,11 +36,22 @@
 #include "CTablero.h"
 #include "CFilaEstatica.h"
 #include "CFilaRotatoria.h"
+#include "IVista.h"
 using namespace std;
 
-class CVistaConsola
+class CVistaConsola : public IVista
 {
   public:
+    /// Imprime tablero, zonas, fila rotatoria y fila estatica (IVista).
+    void mostrarEstado(const CTablero& tablero, const CFilaEstatica& filaEstatica,
+                       const CFilaRotatoria& filaRotatoria) override;
+    /// Igual que pedirVehiculoAMover() (IVista). @return El id, o -1 si termino la entrada.
+    int leerAccion(const CTablero& tablero) override;
+    /// Imprime los eventos y, si no se movio, por que (IVista).
+    void reproducirEventos(ResultadoMovimiento resultado, const vector<CEvento>& eventos) override;
+    /// Igual que mostrarResultadoFinal() (IVista).
+    void mostrarFinal(EstadoJuego estado) override;
+
     /// Dibuja la grilla y la lista de vehiculos que siguen en el tablero.
     /// @param tablero Tablero a dibujar.
     void mostrarTablero(const CTablero& tablero) const;

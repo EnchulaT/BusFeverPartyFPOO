@@ -138,12 +138,16 @@ int main() {
     eventos[1].idVehiculo = 4;
     eventos[1].color = Color::NARANJA;
     eventos[2].tipo = TipoEvento::FILA_GIRA;
+    eventos.push_back(CEvento());
+    eventos[3].tipo = TipoEvento::FILA_RELLENA;
+    eventos[3].color = Color::CYAN;
     empezarCaptura();
     vista.mostrarEventos(eventos);
     terminarCaptura();
     CHECK_CONTIENE(salida.str(), "El vehiculo 4 se parquea en la zona 3.");
     CHECK_CONTIENE(salida.str(), "Un pasajero NARANJA sube al vehiculo 4.");
     CHECK_CONTIENE(salida.str(), "La fila rotatoria gira.");
+    CHECK_CONTIENE(salida.str(), "Llega un pasajero CYAN a la fila rotatoria.");
     empezarCaptura();
     vista.mostrarEventos(vector<CEvento>());
     terminarCaptura();
@@ -162,6 +166,42 @@ int main() {
     vista.mostrarResultadoFinal(EstadoJuego::EN_CURSO);
     terminarCaptura();
     CHECK_CONTIENE(salida.str(), "sigue en curso");
+
+    SECCION("IVista - mostrarEstado() imprime tablero, zonas y filas");
+    IVista& comoInterfaz = vista;
+    empezarCaptura();
+    comoInterfaz.mostrarEstado(tablero, estatica, rotatoria);
+    terminarCaptura();
+    CHECK_CONTIENE(salida.str(), "2AZv");
+    CHECK_CONTIENE(salida.str(), "Zona 1: [1 - CARRO ROJO");
+    CHECK_CONTIENE(salida.str(), "[VERDE] ROSA -");
+    CHECK_CONTIENE(salida.str(), "siguiente: AMARILLO");
+
+    SECCION("IVista - leerAccion() lee igual que pedirVehiculoAMover()");
+    istringstream entrada("x\n3\n");
+    streambuf* cinOriginal = cin.rdbuf(entrada.rdbuf());
+    empezarCaptura();
+    int leido = comoInterfaz.leerAccion(tablero);
+    terminarCaptura();
+    cin.rdbuf(cinOriginal);
+    cin.clear();
+    CHECK_EQ(leido, 3);
+
+    SECCION("IVista - reproducirEventos() imprime eventos y el motivo");
+    vector<CEvento> choque(1);
+    choque[0].tipo = TipoEvento::BUS_CHOCA;
+    choque[0].idVehiculo = 2;
+    empezarCaptura();
+    comoInterfaz.reproducirEventos(ResultadoMovimiento::BLOQUEADO, choque);
+    terminarCaptura();
+    CHECK_CONTIENE(salida.str(), "El vehiculo 2 choca");
+    CHECK_CONTIENE(salida.str(), "otro vehiculo en el camino");
+
+    SECCION("IVista - mostrarFinal()");
+    empezarCaptura();
+    comoInterfaz.mostrarFinal(EstadoJuego::GANADO);
+    terminarCaptura();
+    CHECK_CONTIENE(salida.str(), "GANASTE");
 
     return RESUMEN();
 }

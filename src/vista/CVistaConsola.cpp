@@ -312,6 +312,8 @@ void CVistaConsola::mostrarEventos(const vector<CEvento>& eventos) const {
             cout << "El vehiculo " << evento.idVehiculo << " se parquea en la zona " << evento.zona + 1 << ".";
         } else if (evento.tipo == TipoEvento::PASAJERO_ABORDA) {
             cout << "Un pasajero " << colorATexto(evento.color) << " sube al vehiculo " << evento.idVehiculo << ".";
+        } else if (evento.tipo == TipoEvento::FILA_RELLENA) {
+            cout << "Llega un pasajero " << colorATexto(evento.color) << " a la fila rotatoria.";
         } else if (evento.tipo == TipoEvento::FILA_GIRA) {
             cout << "La fila rotatoria gira.";
         } else if (evento.tipo == TipoEvento::BUS_LLENO) {
@@ -334,4 +336,29 @@ void CVistaConsola::mostrarResultadoFinal(EstadoJuego estado) const {
     } else {
         cout << "La partida sigue en curso." << endl;
     }
+}
+
+// -----------------------------------------------------------------------------
+// Metodos de IVista: reutilizan los de arriba.
+// -----------------------------------------------------------------------------
+
+void CVistaConsola::mostrarEstado(const CTablero& tablero, const CFilaEstatica& filaEstatica,
+                                  const CFilaRotatoria& filaRotatoria) {
+    mostrarTablero(tablero);
+    mostrarZonasParqueo(tablero);
+    mostrarFilaRotatoria(filaRotatoria);
+    mostrarFilaEstatica(filaEstatica);
+}
+
+int CVistaConsola::leerAccion(const CTablero& tablero) {
+    return pedirVehiculoAMover(tablero);
+}
+
+void CVistaConsola::reproducirEventos(ResultadoMovimiento resultado, const vector<CEvento>& eventos) {
+    mostrarEventos(eventos);
+    mostrarResultadoMovimiento(resultado);
+}
+
+void CVistaConsola::mostrarFinal(EstadoJuego estado) {
+    mostrarResultadoFinal(estado);
 }
