@@ -23,14 +23,14 @@ int main() {
     CBus bus(2, Color::AZUL, Orientacion::VERTICAL, 2, 4, CPosicion{1, 1});
     CHECK(!zona.asignarVehiculo(&bus));
     CHECK(zona.getVehiculoEstacionado() == &carro);
-    CHECK(!zona.asignarVehiculo(&carro));            // ni siquiera el mismo vehiculo otra vez
+    CHECK(!zona.asignarVehiculo(&carro));
 
     SECCION("liberar() deja la zona libre otra vez");
     zona.liberar();
     CHECK(zona.estaLibre());
     CHECK(zona.getVehiculoEstacionado() == nullptr);
-    CHECK_EQ(zona.getIndice(), 0);                    // el indice no cambia
-    CHECK(zona.asignarVehiculo(&bus));                // ya se puede volver a usar
+    CHECK_EQ(zona.getIndice(), 0);
+    CHECK(zona.asignarVehiculo(&bus));
     CHECK(zona.getVehiculoEstacionado() == &bus);
 
     SECCION("liberar() en una zona que ya estaba libre");
