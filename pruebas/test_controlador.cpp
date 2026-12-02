@@ -69,6 +69,25 @@ int main() {
     CHECK(esEvento(ev1[5], TipoEvento::PASAJERO_ABORDA, 1, 0));
     CHECK(esEvento(ev1[6], TipoEvento::BUS_LLENO, 1, 0));
 
+    SECCION("ejecutarCicloEmbarque() llamado directo, con un vehiculo ya parqueado");
+    CTablero t4(3, 3);
+    CVehiculo* verde = t4.agregarVehiculo(make_unique<CCarro>(1, Color::VERDE, Direccion::ESTE, 1, 3, CPosicion{0, 0}));
+    t4.getZonasParqueo()[2].asignarVehiculo(verde);
+    verde->setEstado(EstadoVehiculo::PARQUEADO);
+    CFilaEstatica e4(vector<CPasajero>{ CPasajero(Color::VERDE), CPasajero(Color::AZUL), CPasajero(Color::VERDE) });
+    CFilaRotatoria r4(2);
+    llenar(r4, e4);
+    CControladorJuego c4(t4, e4, r4);
+    c4.ejecutarCicloEmbarque();
+    CHECK_EQ(verde->getPasajerosActuales(), 2);
+    CHECK(verde->getEstado() == EstadoVehiculo::PARQUEADO);
+    CHECK(r4.verPasajeroEnEmbarque() == nullptr);
+    CHECK(esColor(r4.verPasajeroEn(1), Color::AZUL));
+    CHECK(e4.estaVacia());
+    CHECK_EQ((int)c4.getEventosUltimoTurno().size(), 2);
+    CHECK(esEvento(c4.getEventosUltimoTurno()[1], TipoEvento::PASAJERO_ABORDA, 1, 2));
+    CHECK(c4.getEstado() == EstadoJuego::EN_CURSO);
+
     SECCION("jugarTurno() bloqueado no toca las filas");
     CTablero t2(4, 4);
     t2.agregarVehiculo(make_unique<CCarro>(1, Color::ROJO, Direccion::ESTE, 1, 2, CPosicion{0, 0}));
