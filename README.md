@@ -39,7 +39,7 @@ src/
   CPosicion.h         struct (fila, columna) - ya implementado
   CEvento.h           lo que paso en un turno (para mostrarlo o animarlo) (CONTRATO)
   CPasajero.*          clase simple (color) - ya implementada
-  main.cpp             arma el juego y corre el ciclo de turnos
+  main.cpp             arma el juego, escoge la vista y se la pasa al controlador
   modelo/
     CVehiculo.*         clase base abstracta (CONTRATO)
     CCarro.* CBus.*     subclases de CVehiculo (CONTRATO)
@@ -52,7 +52,13 @@ src/
   controlador/
     CControladorJuego.* logica de negocio: mover, ciclo de embarque, victoria/derrota (CONTRATO)
   vista/
+    IVista.h            lo que toda vista sabe hacer: consola o SFML (CONTRATO)
     CVistaConsola.*     interfaz de consola (CONTRATO)
+    CConfigAnimaciones.* CConfigSprites.*  leen assets/*.txt (sin SFML, con pruebas)
+  sfml/                 version grafica, solo se compila con 'make sfml'
+    CVistaSFML.*        ventana, tablero, anillo, zonas y animaciones
+    CFuentePixel.*      letras pixel art (no necesita archivo de fuente)
+assets/                 sprites PNG, sprites.txt, animaciones.txt y generar_sprites.py
 pruebas/                minitest.h + un test_<modulo>.cpp por modulo
 niveles/                archivos .txt de nivel (nivel1, nivel2, nivel3: dificultad creciente)
 docs/                   diagrama de clases UML, tarjetas CRC e informe tecnico (POO y SOLID)
@@ -69,6 +75,26 @@ make run-tablero  # corre solo pruebas/test_tablero.cpp (cambie 'tablero' por su
 ```
 
 Requieren `g++` (C++17) y `make`.
+
+### Version grafica (SFML 3, opcional)
+
+```bash
+make sfml                                   # ejecutable: busfeverparty_sfml
+./busfeverparty_sfml niveles/nivel2.txt     # correr desde la raiz (usa la carpeta assets/)
+```
+
+- Se juega con el mouse: clic en un vehiculo para sacarlo. Al pasar el mouse por encima
+  se resaltan en el anillo los pasajeros de su color. `Esc` sale.
+- `make` y `make test` NO necesitan SFML; solo `make sfml`.
+- Instalar SFML 3:
+  - macOS: `brew install sfml` (el Makefile la encuentra solo).
+  - Linux: el paquete de SFML 3 de su distribucion (por ejemplo `libsfml-dev` si ya es 3.x).
+  - Windows (MSYS2/MinGW): `pacman -S mingw-w64-ucrt-x86_64-sfml` (revisen que sea 3.x), o descargar SFML 3 y
+    compilar con `make sfml SFML_DIR=C:/ruta/a/SFML` (y copiar las .dll junto al .exe).
+- Los tiempos de las animaciones estan en `assets/animaciones.txt` y los dibujos de los
+  vehiculos en `assets/sprites/` (un PNG de 64x16 por tipo y color: 4 cuadros de 16x16
+  mirando al este). Se pueden cambiar sin recompilar. `python3 assets/generar_sprites.py`
+  vuelve a crear los PNG originales.
 
 Para generar la documentacion Doxygen (si tienen `doxygen` instalado): `doxygen` en la
 raiz del repositorio. Queda en `docs/doxygen/html/index.html`.

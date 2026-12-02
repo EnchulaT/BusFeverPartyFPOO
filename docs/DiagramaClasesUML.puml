@@ -40,6 +40,7 @@ enum TipoEvento {
   BUS_SALE
   BUS_PARQUEA
   PASAJERO_ABORDA
+  FILA_RELLENA
   FILA_GIRA
   BUS_LLENO
 }
@@ -160,18 +161,98 @@ class CControladorJuego {
 - zonaDe(idVehiculo): int
 - anotarEvento(tipo, idVehiculo, zona, color)
 + jugarTurno(idVehiculo): ResultadoMovimiento
++ jugar(vista: IVista&)
 + ejecutarCicloEmbarque()
 + verificarVictoria(): bool
 + verificarDerrota(): bool
 + getEventosUltimoTurno(): vector<CEvento>
 }
 
+interface IVista {
++ {abstract} mostrarEstado(tablero, filaEstatica, filaRotatoria)
++ {abstract} leerAccion(tablero): int
++ {abstract} reproducirEventos(resultado, eventos)
++ {abstract} mostrarFinal(estado)
+}
+
 class CVistaConsola {
++ mostrarEstado(tablero, filaEstatica, filaRotatoria)
++ leerAccion(tablero): int
++ reproducirEventos(resultado, eventos)
++ mostrarFinal(estado)
 + mostrarTablero(tablero)
 + pedirVehiculoAMover(tablero): int
 + mostrarResultadoMovimiento(resultado)
 + mostrarEventos(eventos)
 + mostrarResultadoFinal(estado)
+}
+
+' --- Version grafica (make sfml). Solo CVistaSFML y CFuentePixel usan SFML.
+
+enum Curva {
+  LINEAL
+  ENTRADA
+  SALIDA
+}
+
+class CAnimacion {
++ nombre: string
++ duracion: float
++ curva: Curva
++ valor: float
+}
+
+class CConfigAnimaciones {
+- animaciones: vector<CAnimacion>
+- poner(animacion)
++ cargar(rutaArchivo): bool
++ obtener(nombre): CAnimacion
++ cantidad(): int
++ {static} aplicarCurva(curva, t): float
+}
+
+class CSpriteDatos {
++ tipo: TipoVehiculo
++ color: Color
++ archivo: string
+}
+
+class CConfigSprites {
+- sprites: vector<CSpriteDatos>
++ cargar(rutaArchivo): bool
++ archivoDe(tipo, color): string
++ cantidad(): int
+}
+
+class CFuentePixel {
++ {static} dibujar(destino, texto, x, y, tamPixel, color)
++ {static} ancho(texto, tamPixel): float
++ {static} dibujarCentrado(destino, texto, centroX, y, tamPixel, color)
+}
+
+class CVistaSFML {
+- animaciones: CConfigAnimaciones
+- sprites: CConfigSprites
+- texturas: sf::Texture[2][8]
+- ventana: sf::RenderWindow
+- pendientes: vector<CEvento>
+- tiempoEvento: float
+- saliendo: vector<int>
+- idZona: int[4]
+- pasajerosZona: int[4]
+- colorPuesto: vector<int>
+- estaticaVisible: int
+- sincronizar()
+- aplicarEvento(evento)
++ CVistaSFML(carpetaAssets)
++ mostrarEstado(tablero, filaEstatica, filaRotatoria)
++ leerAccion(tablero): int
++ reproducirEventos(resultado, eventos)
++ mostrarFinal(estado)
++ actualizar(segundos)
++ dibujar(destino)
++ moverMouse(punto)
++ estaAnimando(): bool
 }
 
 CVehiculo <|-- CCarro
@@ -193,9 +274,23 @@ CControladorJuego "1" --> "1" CFilaEstatica
 CControladorJuego "1" --> "1" CFilaRotatoria
 CControladorJuego "1" *-- "*" CEvento : anota
 
+CControladorJuego ..> IVista : usa (solo la interfaz)
+IVista <|.. CVistaConsola
+IVista <|.. CVistaSFML
+
 CVistaConsola ..> CTablero : lee
 CVistaConsola ..> CFilaEstatica : lee
 CVistaConsola ..> CFilaRotatoria : lee
 CVistaConsola ..> CEvento : muestra
+
+CVistaSFML ..> CTablero : lee
+CVistaSFML ..> CFilaEstatica : lee
+CVistaSFML ..> CFilaRotatoria : lee
+CVistaSFML ..> CEvento : anima
+CVistaSFML *-- CConfigAnimaciones
+CVistaSFML *-- CConfigSprites
+CVistaSFML ..> CFuentePixel : escribe con
+CConfigAnimaciones "1" *-- "*" CAnimacion
+CConfigSprites "1" *-- "*" CSpriteDatos
 
 @enduml
