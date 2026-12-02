@@ -1,9 +1,3 @@
-/*
-    Proyecto: Bus Fever Party! FPOO-C++ Edition
-    Modulo: Controlador del juego (logica de negocio)
-
-    ESTE ARCHIVO ES SUYO: reemplacen los STUB por la implementacion real.
-*/
 #include "CControladorJuego.h"
 
 CControladorJuego::CControladorJuego(
@@ -24,17 +18,12 @@ ResultadoMovimiento CControladorJuego::jugarTurno(int idVehiculo) {
     ResultadoMovimiento resultado = tablero.moverVehiculo(idVehiculo);
 
     if (resultado == ResultadoMovimiento::OK) {
-        CVehiculo* vehiculo = tablero.obtenerVehiculoPorId(idVehiculo);
+        ejecutarCicloEmbarque();
 
-        // El ciclo de embarque solo se ejecuta si el vehículo quedó parqueado.
-        if (vehiculo != nullptr && vehiculo->estaEnParqueadero()) {
-            ejecutarCicloEmbarque();
-
-            if (verificarVictoria()) {
-                estado = EstadoJuego::GANADO;
-            } else if (verificarDerrota()) {
-                estado = EstadoJuego::PERDIDO;
-            }
+        if (verificarVictoria()) {
+            estado = EstadoJuego::GANADO;
+        } else if (verificarDerrota()) {
+            estado = EstadoJuego::PERDIDO;
         }
     }
 
@@ -42,72 +31,31 @@ ResultadoMovimiento CControladorJuego::jugarTurno(int idVehiculo) {
 }
 
 void CControladorJuego::ejecutarCicloEmbarque() {
-    const int capacidad = filaRotatoria.getCapacidad();
+    bool seguir = true;
 
-    if (capacidad <= 0) {
-        return;
-    }
-
-    int girosSinEmbarque = 0;
-
-    while (!filaEstatica.estaVacia() ||
-           !filaRotatoria.estaVacia()) {
-
-        const CPasajero* pasajero =
-            filaRotatoria.verPasajeroEnEmbarque();
-
-        CVehiculo* compatible = nullptr;
-
-        // Buscar un vehículo parqueado, del color correcto y con cupo.
+    while (seguir) {
+        const CPasajero* pasajero = filaRotatoria.verPasajeroEnEmbarque();
+        int zona = -1;
         if (pasajero != nullptr) {
-            auto& zonas = tablero.getZonasParqueo();
-
-            for (auto& zona : zonas) {
-                CVehiculo* vehiculo =
-                    zona.getVehiculoEstacionado();
-
-                if (vehiculo != nullptr &&
-                    vehiculo->estaEnParqueadero() &&
-                    !vehiculo->estaLleno() &&
-                    vehiculo->getColor() == pasajero->getColor()) {
-
-                    compatible = vehiculo;
-                    break;
-                }
-            }
+            zona = buscarZonaParaColor(pasajero->getColor());
         }
 
-        if (compatible != nullptr &&
-            compatible->subirPasajero()) {
+        if (zona != -1) {
+            CZonaParqueo& zonaParqueo = tablero.getZonasParqueo()[zona];
+            CVehiculo* vehiculo = zonaParqueo.getVehiculoEstacionado();
 
+            vehiculo->subirPasajero();
             filaRotatoria.sacarPasajeroEnEmbarque();
             filaRotatoria.intentarRellenar(filaEstatica);
 
-            // Si el vehículo se llena, liberar su zona de parqueo.
-            if (compatible->estaLleno()) {
-                auto& zonas = tablero.getZonasParqueo();
-
-                for (auto& zona : zonas) {
-                    if (zona.getVehiculoEstacionado() == compatible) {
-                        zona.liberar();
-                        compatible->setEstado(EstadoVehiculo::RETIRADO);
-                        break;
-                    }
-                }
+            if (vehiculo->estaLleno()) {
+                zonaParqueo.liberar();
+                vehiculo->setEstado(EstadoVehiculo::RETIRADO);
             }
-
-            // Hubo un embarque: reiniciar el contador de giros.
-            girosSinEmbarque = 0;
-            continue;
-        }
-
-        // Ningún vehículo puede recibir al pasajero actual.
-        filaRotatoria.girar();
-        ++girosSinEmbarque;
-
-        // Evitar girar indefinidamente sin conseguir embarcar.
-        if (girosSinEmbarque >= capacidad) {
-            break;
+        } else if (alguienPuedeAbordar()) {
+            filaRotatoria.girar();
+        } else {
+            seguir = false;
         }
     }
 }
@@ -117,36 +65,29 @@ EstadoJuego CControladorJuego::getEstado() const {
 }
 
 bool CControladorJuego::verificarVictoria() const {
-    return filaEstatica.estaVacia() &&
-           filaRotatoria.estaVacia();
+    return filaEstatica.estaVacia() && filaRotatoria.estaVacia();
 }
 
 bool CControladorJuego::verificarDerrota() const {
-    if (!tablero.todasLasZonasOcupadas()) {
-        return false;
-    }
+    return tablero.todasLasZonasOcupadas() && !verificarVictoria() && !alguienPuedeAbordar();
+}
 
-    const CPasajero* pasajero =
-        filaRotatoria.verPasajeroEnEmbarque();
-
-    if (pasajero == nullptr) {
-        return false;
-    }
-
-    const auto& zonas = tablero.getZonasParqueo();
-
-    for (const auto& zona : zonas) {
-        CVehiculo* vehiculo =
-            zona.getVehiculoEstacionado();
-
-        if (vehiculo != nullptr &&
-            vehiculo->estaEnParqueadero() &&
-            !vehiculo->estaLleno() &&
-            vehiculo->getColor() == pasajero->getColor()) {
-
-            return false;
+int CControladorJuego::buscarZonaParaColor(Color color) const {
+    for (int i = 0; i < CANTIDAD_ZONAS_PARQUEO; i++) {
+        const CVehiculo* vehiculo = tablero.getZonasParqueo()[i].getVehiculoEstacionado();
+        if (vehiculo != nullptr && !vehiculo->estaLleno() && vehiculo->getColor() == color) {
+            return i;
         }
     }
+    return -1;
+}
 
-    return true;
+bool CControladorJuego::alguienPuedeAbordar() const {
+    for (int i = 0; i < filaRotatoria.getCapacidad(); i++) {
+        const CPasajero* pasajero = filaRotatoria.verPasajeroEn(i);
+        if (pasajero != nullptr && buscarZonaParaColor(pasajero->getColor()) != -1) {
+            return true;
+        }
+    }
+    return false;
 }

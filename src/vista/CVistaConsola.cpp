@@ -189,25 +189,23 @@ void CVistaConsola::mostrarTablero(const CTablero& tablero) const {
 }
 
 /**
- * @details Solo se puede consultar al pasajero que esta en la posicion de
- *          embarque, porque CFilaRotatoria no expone las demas posiciones.
+ * @details Muestra todas las posiciones en el orden en que llegan al
+ *          embarque. La primera (entre corchetes) es la de embarque y "-"
+ *          es un puesto vacio. Ejemplo: "[ROJO] AZUL - VERDE".
  */
 void CVistaConsola::mostrarFilaRotatoria(const CFilaRotatoria& filaRotatoria) const {
-    cout << endl << "Fila rotatoria (capacidad " << filaRotatoria.getCapacidad() << "): ";
+    cout << endl << "Fila rotatoria (embarque entre corchetes):";
 
-    if (filaRotatoria.estaVacia()) {
-        cout << "vacia" << endl;
-        return;
-    }
-
-    const CPasajero* enEmbarque = filaRotatoria.verPasajeroEnEmbarque();
-    if (enEmbarque != nullptr) {
-        cout << "en embarque: " << colorATexto(enEmbarque->getColor());
-    } else {
-        cout << "la posicion de embarque esta vacia";
-    }
-    if (filaRotatoria.estaLlena()) {
-        cout << " (llena)";
+    for (int i = 0; i < filaRotatoria.getCapacidad(); i++) {
+        const CPasajero* pasajero = filaRotatoria.verPasajeroEn(i);
+        string texto = "-";
+        if (pasajero != nullptr) {
+            texto = colorATexto(pasajero->getColor());
+        }
+        if (i == 0) {
+            texto = "[" + texto + "]";
+        }
+        cout << " " << texto;
     }
     cout << endl;
 }

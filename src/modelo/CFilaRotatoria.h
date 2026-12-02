@@ -30,6 +30,8 @@
  *     estaba vacia.
  *   - girar() rota todas las posiciones una celda (el sentido de giro lo define
  *     y documenta el equipo).
+ *   - verPasajeroEn(i) deja ver cualquier posicion sin sacar a nadie: 0 es el
+ *     embarque, 1 el siguiente en llegar al embarque, y asi sucesivamente.
  */
 #ifndef _CFILAROTATORIA_H_
 #define _CFILAROTATORIA_H_
@@ -53,6 +55,9 @@ class CFilaRotatoria
 
     // nullptr si la posicion de embarque esta vacia.
     const CPasajero* verPasajeroEnEmbarque() const;
+
+    // nullptr si la posicion 'indice' esta vacia o no existe.
+    const CPasajero* verPasajeroEn(int indice) const;
 
     // Si hay una posicion vacia, saca el primero de 'filaEstatica' y lo coloca ahi.
     // Devuelve false si no rellano nada (fila llena o filaEstatica vacia).
