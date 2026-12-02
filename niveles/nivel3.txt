@@ -1,5 +1,6 @@
 # Bus Fever Party! - Nivel 3 (dificil)
 TABLERO 10 10
+FILA_ROTATORIA 6
 
 VEHICULO BUS ROJO 0 0 E 3 6
 VEHICULO BUS AZUL 0 4 E 2 4

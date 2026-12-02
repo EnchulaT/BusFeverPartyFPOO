@@ -36,11 +36,22 @@ static bool sobraTexto(istringstream& linea) {
 static bool leerTablero(istringstream& linea, CNivel& nivel) {
     int filas;
     int columnas;
-    if (!(linea >> filas >> columnas) || filas <= 0 || columnas <= 0 || sobraTexto(linea)) {
+    if (nivel.filas != 0 || !(linea >> filas >> columnas) ||
+        filas <= 0 || columnas <= 0 || sobraTexto(linea)) {
         return false;
     }
     nivel.filas = filas;
     nivel.columnas = columnas;
+    return true;
+}
+
+static bool leerFilaRotatoria(istringstream& linea, CNivel& nivel) {
+    int capacidad;
+    if (nivel.capacidadFilaRotatoria != 0 || !(linea >> capacidad) ||
+        capacidad <= 0 || sobraTexto(linea)) {
+        return false;
+    }
+    nivel.capacidadFilaRotatoria = capacidad;
     return true;
 }
 
@@ -102,7 +113,6 @@ bool CCargadorNivel::cargar(const string& rutaArchivo, CNivel& nivelResultado) c
 
     // Se llena una copia: nivelResultado solo cambia si TODO el archivo es valido.
     CNivel nivel;
-    bool tieneTablero = false;
     string textoLinea;
 
     while (getline(archivo, textoLinea)) {
@@ -114,10 +124,13 @@ bool CCargadorNivel::cargar(const string& rutaArchivo, CNivel& nivelResultado) c
         }
 
         if (palabra == "TABLERO") {
-            if (tieneTablero || !leerTablero(linea, nivel)) {
+            if (!leerTablero(linea, nivel)) {
                 return false;
             }
-            tieneTablero = true;
+        } else if (palabra == "FILA_ROTATORIA") {
+            if (!leerFilaRotatoria(linea, nivel)) {
+                return false;
+            }
         } else if (palabra == "VEHICULO") {
             if (!leerVehiculo(linea, nivel)) {
                 return false;
@@ -131,7 +144,8 @@ bool CCargadorNivel::cargar(const string& rutaArchivo, CNivel& nivelResultado) c
         }
     }
 
-    if (!tieneTablero || nivel.vehiculos.size() == 0 || nivel.secuenciaPasajeros.size() == 0) {
+    if (nivel.filas == 0 || nivel.capacidadFilaRotatoria == 0 ||
+        nivel.vehiculos.size() == 0 || nivel.secuenciaPasajeros.size() == 0) {
         return false;
     }
 
