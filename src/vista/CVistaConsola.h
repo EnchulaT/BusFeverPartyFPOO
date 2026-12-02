@@ -29,7 +29,9 @@
 #ifndef _CVISTACONSOLA_H_
 #define _CVISTACONSOLA_H_
 #include <string>
+#include <vector>
 #include "CTipos.h"
+#include "CEvento.h"
 #include "CTablero.h"
 #include "CFilaEstatica.h"
 #include "CFilaRotatoria.h"
@@ -47,6 +49,10 @@ class CVistaConsola
     int pedirVehiculoAMover(const CTablero& tablero) const;
 
     void mostrarMensaje(const string& mensaje) const;
+    // Explica por que no se movio el vehiculo; con OK no imprime nada.
+    void mostrarResultadoMovimiento(ResultadoMovimiento resultado) const;
+    // Una linea por evento, en el orden en que pasaron.
+    void mostrarEventos(const vector<CEvento>& eventos) const;
     void mostrarResultadoFinal(EstadoJuego estado) const;
 };
 

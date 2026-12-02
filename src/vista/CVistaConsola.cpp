@@ -281,6 +281,48 @@ void CVistaConsola::mostrarMensaje(const string& mensaje) const {
 }
 
 /**
+ * @details Solo imprime algo cuando el vehiculo NO se movio, para que el
+ *          jugador sepa por que.
+ */
+void CVistaConsola::mostrarResultadoMovimiento(ResultadoMovimiento resultado) const {
+    if (resultado == ResultadoMovimiento::ID_INVALIDO) {
+        cout << "Ese id no es de un vehiculo que siga en el tablero." << endl;
+    } else if (resultado == ResultadoMovimiento::BLOQUEADO) {
+        cout << "No se movio: hay otro vehiculo en el camino." << endl;
+    } else if (resultado == ResultadoMovimiento::SIN_ZONA_PARQUEO_LIBRE) {
+        cout << "No se movio: no hay zona de parqueo libre." << endl;
+    }
+}
+
+/**
+ * @details Cuenta lo que paso en el turno. Las zonas se muestran desde 1,
+ *          igual que en mostrarZonasParqueo().
+ * @param eventos Eventos del ultimo turno, en orden.
+ */
+void CVistaConsola::mostrarEventos(const vector<CEvento>& eventos) const {
+    int cantidadEventos = eventos.size();
+    for (int i = 0; i < cantidadEventos; i++) {
+        const CEvento& evento = eventos[i];
+        cout << "  ";
+        if (evento.tipo == TipoEvento::BUS_CHOCA) {
+            cout << "El vehiculo " << evento.idVehiculo << " choca y se queda en su sitio.";
+        } else if (evento.tipo == TipoEvento::BUS_SALE) {
+            cout << "El vehiculo " << evento.idVehiculo << " sale del tablero.";
+        } else if (evento.tipo == TipoEvento::BUS_PARQUEA) {
+            cout << "El vehiculo " << evento.idVehiculo << " se parquea en la zona " << evento.zona + 1 << ".";
+        } else if (evento.tipo == TipoEvento::PASAJERO_ABORDA) {
+            cout << "Un pasajero " << colorATexto(evento.color) << " sube al vehiculo " << evento.idVehiculo << ".";
+        } else if (evento.tipo == TipoEvento::FILA_GIRA) {
+            cout << "La fila rotatoria gira.";
+        } else if (evento.tipo == TipoEvento::BUS_LLENO) {
+            cout << "El vehiculo " << evento.idVehiculo << " se lleno y se va: la zona "
+                 << evento.zona + 1 << " queda libre.";
+        }
+        cout << endl;
+    }
+}
+
+/**
  * @details Imprime un mensaje distinto segun el estado final de la partida.
  */
 void CVistaConsola::mostrarResultadoFinal(EstadoJuego estado) const {

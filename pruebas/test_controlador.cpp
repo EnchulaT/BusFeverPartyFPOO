@@ -18,6 +18,10 @@ bool esColor(const CPasajero* pasajero, Color color) {
     return pasajero != nullptr && pasajero->getColor() == color;
 }
 
+bool esEvento(const CEvento& evento, TipoEvento tipo, int idVehiculo, int zona) {
+    return evento.tipo == tipo && evento.idVehiculo == idVehiculo && evento.zona == zona;
+}
+
 int main() {
     SECCION("CControladorJuego - estado inicial EN_CURSO");
     CTablero tablero(6, 6);
@@ -32,6 +36,7 @@ int main() {
 
     SECCION("jugarTurno() con un id que no existe");
     CHECK(controlador.jugarTurno(99) == ResultadoMovimiento::ID_INVALIDO);
+    CHECK_EQ((int)controlador.getEventosUltimoTurno().size(), 0);
 
     SECCION("ejecutarCicloEmbarque() - aborda, rellena, gira y libera la zona");
     CTablero t1(6, 6);
@@ -51,6 +56,19 @@ int main() {
     CHECK(esColor(r1.verPasajeroEn(2), Color::AZUL));
     CHECK(c1.getEstado() == EstadoJuego::EN_CURSO);
 
+    SECCION("getEventosUltimoTurno() - sale, parquea, aborda, gira y se llena");
+    const vector<CEvento>& ev1 = c1.getEventosUltimoTurno();
+    CHECK_EQ((int)ev1.size(), 7);
+    CHECK(esEvento(ev1[0], TipoEvento::BUS_SALE, 1, -1));
+    CHECK(esEvento(ev1[1], TipoEvento::BUS_PARQUEA, 1, 0));
+    CHECK(ev1[1].color == Color::ROJO);
+    CHECK(esEvento(ev1[2], TipoEvento::PASAJERO_ABORDA, 1, 0));
+    CHECK(ev1[2].color == Color::ROJO);
+    CHECK(ev1[3].tipo == TipoEvento::FILA_GIRA);
+    CHECK(ev1[4].tipo == TipoEvento::FILA_GIRA);
+    CHECK(esEvento(ev1[5], TipoEvento::PASAJERO_ABORDA, 1, 0));
+    CHECK(esEvento(ev1[6], TipoEvento::BUS_LLENO, 1, 0));
+
     SECCION("jugarTurno() bloqueado no toca las filas");
     CTablero t2(4, 4);
     t2.agregarVehiculo(make_unique<CCarro>(1, Color::ROJO, Direccion::ESTE, 1, 2, CPosicion{0, 0}));
@@ -60,6 +78,9 @@ int main() {
     llenar(r2, e2);
     CControladorJuego c2(t2, e2, r2);
     CHECK(c2.jugarTurno(1) == ResultadoMovimiento::BLOQUEADO);
+    CHECK_EQ((int)c2.getEventosUltimoTurno().size(), 1);
+    CHECK(esEvento(c2.getEventosUltimoTurno()[0], TipoEvento::BUS_CHOCA, 1, -1));
+    CHECK(c2.getEventosUltimoTurno()[0].color == Color::ROJO);
     CHECK(esColor(r2.verPasajeroEn(0), Color::ROJO));
     CHECK(esColor(r2.verPasajeroEn(1), Color::ROJO));
     CHECK(c2.getEstado() == EstadoJuego::EN_CURSO);
@@ -71,6 +92,7 @@ int main() {
     CHECK(!c2.verificarDerrota());
     CHECK(c2.getEstado() == EstadoJuego::GANADO);
     CHECK(c2.jugarTurno(2) == ResultadoMovimiento::ID_INVALIDO);
+    CHECK_EQ((int)c2.getEventosUltimoTurno().size(), 0);
 
     SECCION("verificarDerrota() - 4 zonas ocupadas y el embarque vacio");
     CTablero t3(4, 4);
@@ -89,6 +111,8 @@ int main() {
     CHECK(c3.jugarTurno(3) == ResultadoMovimiento::OK);
     CHECK(c3.getEstado() == EstadoJuego::EN_CURSO);
     CHECK(c3.jugarTurno(4) == ResultadoMovimiento::OK);
+    CHECK_EQ((int)c3.getEventosUltimoTurno().size(), 2);
+    CHECK(esEvento(c3.getEventosUltimoTurno()[1], TipoEvento::BUS_PARQUEA, 4, 3));
     CHECK(r3.verPasajeroEnEmbarque() == nullptr);
     CHECK(c3.verificarDerrota());
     CHECK(c3.getEstado() == EstadoJuego::PERDIDO);
