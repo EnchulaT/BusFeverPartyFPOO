@@ -41,10 +41,14 @@ bool CFilaRotatoria::estaVacia() const {
 }
 
 const CPasajero* CFilaRotatoria::verPasajeroEnEmbarque() const {
-    if (getCapacidad() == 0 || !posiciones[POSICION_EMBARQUE].has_value()) {
+    return verPasajeroEn(POSICION_EMBARQUE);
+}
+
+const CPasajero* CFilaRotatoria::verPasajeroEn(int indice) const {
+    if (indice < 0 || indice >= getCapacidad() || !posiciones[indice].has_value()) {
         return nullptr;
     }
-    return &posiciones[POSICION_EMBARQUE].value();
+    return &posiciones[indice].value();
 }
 
 bool CFilaRotatoria::intentarRellenar(CFilaEstatica& filaEstatica) {

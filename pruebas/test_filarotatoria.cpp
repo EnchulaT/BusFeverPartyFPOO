@@ -80,6 +80,19 @@ int main() {
     conHueco.girar();                               // [ROJO, AZUL, vacio]
     CHECK(embarqueEs(conHueco, Color::ROJO));
 
+    SECCION("verPasajeroEn() muestra cada posicion sin sacar a nadie");
+    CHECK(conHueco.verPasajeroEn(0) != nullptr && conHueco.verPasajeroEn(0)->getColor() == Color::ROJO);
+    CHECK(conHueco.verPasajeroEn(1) != nullptr && conHueco.verPasajeroEn(1)->getColor() == Color::AZUL);
+    CHECK(conHueco.verPasajeroEn(2) == nullptr);
+    CHECK(conHueco.verPasajeroEn(0) == conHueco.verPasajeroEnEmbarque());
+    CHECK(conHueco.verPasajeroEn(-1) == nullptr);
+    CHECK(conHueco.verPasajeroEn(3) == nullptr);
+    conHueco.girar();                               // [AZUL, vacio, ROJO]
+    CHECK(conHueco.verPasajeroEn(2) != nullptr && conHueco.verPasajeroEn(2)->getColor() == Color::ROJO);
+    conHueco.girar();
+    conHueco.girar();                               // [ROJO, AZUL, vacio] otra vez
+    CHECK(embarqueEs(conHueco, Color::ROJO));
+
     SECCION("vaciar la fila rotatoria por completo");
     CHECK(conHueco.sacarPasajeroEnEmbarque());      // sale ROJO
     conHueco.girar();

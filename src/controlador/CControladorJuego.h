@@ -24,15 +24,14 @@
  *      pasajero aborda (subirPasajero + sacarPasajeroEnEmbarque) y la fila
  *      rotatoria se rellena desde la fila estatica (intentarRellenar).
  *   2. Si ningun vehiculo puede recibirlo, la fila rotatoria gira una posicion.
- *   3. El ciclo se repite hasta que nadie en la posicion de embarque pueda
- *      abordar, o hasta que no queden pasajeros.
- *   - Un vehiculo que completa su capacidad debe abandonar su zona de parqueo
- *     (liberarla) segun las reglas del enunciado.
- *   - Victoria: no quedan pasajeros ni en la fila estatica, ni en la fila
- *     rotatoria, ni pendientes de abordar.
- *   - Derrota: las 4 zonas de parqueo estan ocupadas Y ningun pasajero en la
- *     posicion de embarque puede abordar ningun vehiculo estacionado (el
- *     trafico queda bloqueado para siempre).
+ *   3. El ciclo se repite hasta que NINGUN pasajero de la fila rotatoria (en
+ *      cualquier posicion) pueda abordar, o hasta que no queden pasajeros.
+ *   - Un vehiculo que completa su capacidad abandona su zona de parqueo: la
+ *     zona queda libre y el vehiculo pasa a RETIRADO.
+ *   - Victoria: no quedan pasajeros ni en la fila estatica ni en la rotatoria.
+ *   - Derrota: las 4 zonas de parqueo estan ocupadas Y ningun pasajero de la
+ *     fila rotatoria puede abordar ningun vehiculo estacionado (el trafico
+ *     queda bloqueado para siempre).
  */
 #ifndef _CCONTROLADORJUEGO_H_
 #define _CCONTROLADORJUEGO_H_
@@ -48,6 +47,10 @@ private:
     CFilaEstatica& filaEstatica;
     CFilaRotatoria& filaRotatoria;
     EstadoJuego estado;
+
+    // Zona (0 a 3) con un vehiculo de ese color y asientos libres; -1 si no hay.
+    int buscarZonaParaColor(Color color) const;
+    bool alguienPuedeAbordar() const;
 
 public:
     CControladorJuego(
