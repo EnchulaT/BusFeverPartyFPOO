@@ -90,7 +90,7 @@ void CControladorJuego::ejecutarCicloEmbarque() {
                 for (auto& zona : zonas) {
                     if (zona.getVehiculoEstacionado() == compatible) {
                         zona.liberar();
-                        compatible->setEnParqueadero(false);
+                        compatible->setEstado(EstadoVehiculo::RETIRADO);
                         break;
                     }
                 }

@@ -14,13 +14,13 @@ int main() {
     CHECK_EQ(otraZona.getIndice(), 3);
 
     SECCION("asignarVehiculo() en una zona libre");
-    CCarro carro(1, Color::VERDE, Orientacion::HORIZONTAL, 1, 2, CPosicion{0, 0});
+    CCarro carro(1, Color::VERDE, Direccion::ESTE, 1, 2, CPosicion{0, 0});
     CHECK(zona.asignarVehiculo(&carro));
     CHECK(!zona.estaLibre());
     CHECK(zona.getVehiculoEstacionado() == &carro);
 
     SECCION("asignarVehiculo() en una zona ocupada no reemplaza al que estaba");
-    CBus bus(2, Color::AZUL, Orientacion::VERTICAL, 2, 4, CPosicion{1, 1});
+    CBus bus(2, Color::AZUL, Direccion::SUR, 2, 4, CPosicion{1, 1});
     CHECK(!zona.asignarVehiculo(&bus));
     CHECK(zona.getVehiculoEstacionado() == &carro);
     CHECK(!zona.asignarVehiculo(&carro));

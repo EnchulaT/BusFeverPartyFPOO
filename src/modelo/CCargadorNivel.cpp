@@ -20,9 +20,11 @@ static bool textoATipo(const string& texto, TipoVehiculo& tipo) {
     return false;
 }
 
-static bool textoAOrientacion(const string& texto, Orientacion& orientacion) {
-    if (texto == "H") { orientacion = Orientacion::HORIZONTAL; return true; }
-    if (texto == "V") { orientacion = Orientacion::VERTICAL;   return true; }
+static bool textoADireccion(const string& texto, Direccion& direccion) {
+    if (texto == "N") { direccion = Direccion::NORTE; return true; }
+    if (texto == "S") { direccion = Direccion::SUR;   return true; }
+    if (texto == "E") { direccion = Direccion::ESTE;  return true; }
+    if (texto == "O") { direccion = Direccion::OESTE; return true; }
     return false;
 }
 
@@ -45,15 +47,15 @@ static bool leerTablero(istringstream& linea, CNivel& nivel) {
 static bool leerVehiculo(istringstream& linea, CNivel& nivel) {
     string tipo;
     string color;
-    string orientacion;
+    string direccion;
     CVehiculoDatos datos;
 
     if (!(linea >> tipo >> color >> datos.posicion.fila >> datos.posicion.columna
-                >> orientacion >> datos.largo >> datos.capacidad)) {
+                >> direccion >> datos.largo >> datos.capacidad)) {
         return false;
     }
     if (!textoATipo(tipo, datos.tipo) || !textoAColor(color, datos.color) ||
-        !textoAOrientacion(orientacion, datos.orientacion)) {
+        !textoADireccion(direccion, datos.direccion)) {
         return false;
     }
     if (datos.posicion.fila < 0 || datos.posicion.columna < 0 ||
@@ -84,7 +86,7 @@ static bool leerPasajeros(istringstream& linea, CNivel& nivel) {
 }
 
 static bool cabeEnElTablero(const CVehiculoDatos& datos, const CNivel& nivel) {
-    if (datos.orientacion == Orientacion::HORIZONTAL) {
+    if (datos.direccion == Direccion::ESTE || datos.direccion == Direccion::OESTE) {
         return datos.posicion.fila < nivel.filas &&
                datos.posicion.columna + datos.largo - 1 < nivel.columnas;
     }
