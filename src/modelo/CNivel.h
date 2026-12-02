@@ -20,22 +20,23 @@
 #include "CPosicion.h"
 using namespace std;
 
-// Datos de un vehiculo tal como aparecen en el archivo de nivel.
+/// Datos de un vehiculo tal como aparecen en una linea VEHICULO del archivo de nivel.
 struct CVehiculoDatos {
-    TipoVehiculo tipo;
-    Color color;
-    CPosicion posicion;
-    Direccion direccion;
-    int largo;
-    int capacidad;
+    TipoVehiculo tipo;   ///< CARRO o BUS
+    Color color;         ///< color del vehiculo
+    CPosicion posicion;  ///< celda de menor fila y columna
+    Direccion direccion; ///< borde por donde sale
+    int largo;           ///< cuantas celdas ocupa
+    int capacidad;       ///< cuantos pasajeros caben
 };
 
+/// Todo lo que trae un archivo de nivel. Los ceros significan "todavia no se leyo".
 struct CNivel {
-    int filas = 0;
-    int columnas = 0;
-    int capacidadFilaRotatoria = 0;
-    vector<CVehiculoDatos> vehiculos;
-    vector<Color> secuenciaPasajeros;  // en el orden exacto en que deben salir
+    int filas = 0;                     ///< filas del tablero
+    int columnas = 0;                  ///< columnas del tablero
+    int capacidadFilaRotatoria = 0;    ///< puestos de la fila rotatoria
+    vector<CVehiculoDatos> vehiculos;  ///< en el orden del archivo (el primero sera el id 1)
+    vector<Color> secuenciaPasajeros;  ///< en el orden exacto en que deben salir
 };
 
 #endif

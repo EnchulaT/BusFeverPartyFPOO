@@ -40,19 +40,35 @@ using namespace std;
 class CVistaConsola
 {
   public:
+    /// Dibuja la grilla y la lista de vehiculos que siguen en el tablero.
+    /// @param tablero Tablero a dibujar.
     void mostrarTablero(const CTablero& tablero) const;
+    /// Muestra todos los puestos de la fila rotatoria, con el embarque entre corchetes.
+    /// @param filaRotatoria Fila a mostrar.
     void mostrarFilaRotatoria(const CFilaRotatoria& filaRotatoria) const;
+    /// Muestra cuantos pasajeros quedan y el color del siguiente.
+    /// @param filaEstatica Fila a mostrar.
     void mostrarFilaEstatica(const CFilaEstatica& filaEstatica) const;
+    /// Muestra las 4 zonas (numeradas desde 1) y que vehiculo hay en cada una.
+    /// @param tablero Tablero duenio de las zonas.
     void mostrarZonasParqueo(const CTablero& tablero) const;
 
-    // Pide un id de vehiculo por cin. -1 si la entrada termino (EOF).
+    /**
+     * @brief Pide un id de vehiculo por cin (repite si no es un numero).
+     * @param tablero Tablero de la partida.
+     * @return El id escrito, o -1 si la entrada termino (EOF).
+     */
     int pedirVehiculoAMover(const CTablero& tablero) const;
 
+    /// @param mensaje Texto a imprimir en su propia linea.
     void mostrarMensaje(const string& mensaje) const;
-    // Explica por que no se movio el vehiculo; con OK no imprime nada.
+    /// Explica por que no se movio el vehiculo; con OK no imprime nada.
+    /// @param resultado Lo que devolvio jugarTurno().
     void mostrarResultadoMovimiento(ResultadoMovimiento resultado) const;
-    // Una linea por evento, en el orden en que pasaron.
+    /// Una linea por evento, en el orden en que pasaron.
+    /// @param eventos Eventos del ultimo turno.
     void mostrarEventos(const vector<CEvento>& eventos) const;
+    /// @param estado Estado final de la partida.
     void mostrarResultadoFinal(EstadoJuego estado) const;
 };
 
