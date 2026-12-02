@@ -35,8 +35,9 @@ ya define que recibe y que devuelve cada metodo, y un .cpp con un STUB que ya co
 
 ```
 src/
-  CTipos.h            enums compartidos (Color, Orientacion, TipoVehiculo, EstadoJuego...)
+  CTipos.h            enums compartidos (Color, Direccion, EstadoVehiculo, EstadoJuego...)
   CPosicion.h         struct (fila, columna) - ya implementado
+  CEvento.h           lo que paso en un turno (para mostrarlo o animarlo) (CONTRATO)
   CPasajero.*          clase simple (color) - ya implementada
   main.cpp             arma el juego y corre el ciclo de turnos
   modelo/
@@ -54,7 +55,7 @@ src/
     CVistaConsola.*     interfaz de consola (CONTRATO)
 pruebas/                minitest.h + un test_<modulo>.cpp por modulo
 niveles/                archivos .txt de nivel (nivel1, nivel2, nivel3: dificultad creciente)
-docs/                   diagrama de clases UML y plantilla para fragmentos
+docs/                   diagrama de clases UML, tarjetas CRC e informe tecnico (POO y SOLID)
 ```
 
 ## Compilar y correr
@@ -69,18 +70,31 @@ make run-tablero  # corre solo pruebas/test_tablero.cpp (cambie 'tablero' por su
 
 Requieren `g++` (C++17) y `make`.
 
+Para generar la documentacion Doxygen (si tienen `doxygen` instalado): `doxygen` en la
+raiz del repositorio. Queda en `docs/doxygen/html/index.html`.
+
 ## Formato del archivo de nivel (.txt)
 
 ```
 # las lineas que empiezan con # son comentarios
 TABLERO <filas> <columnas>
-VEHICULO <CARRO|BUS> <COLOR> <fila> <columna> <H|V> <largo> <capacidad>
+FILA_ROTATORIA <capacidad>
+VEHICULO <CARRO|BUS> <COLOR> <fila> <columna> <N|S|E|O> <largo> <capacidad>
 ... (una linea VEHICULO por cada vehiculo)
 PASAJEROS <COLOR> <cantidad> <COLOR> <cantidad> ...
 ```
 
 Colores validos: ROJO, AZUL, AMARILLO, VERDE, MORADO, NARANJA, ROSA, CYAN (ver `CTipos.h`).
-Orientacion: `H` (horizontal) o `V` (vertical).
+Direccion: `N` (norte), `S` (sur), `E` (este) u `O` (oeste). Es hacia donde mira el
+vehiculo y el borde por donde sale. `E`/`O` son horizontales y `N`/`S` verticales.
+`<fila> <columna>` es siempre la celda de arriba a la izquierda del vehiculo: desde ahi
+ocupa `<largo>` celdas hacia la derecha (si es horizontal) o hacia abajo (si es vertical).
+
+`FILA_ROTATORIA` es cuantos puestos tiene la fila rotatoria en ese nivel. `TABLERO`,
+`FILA_ROTATORIA`, al menos un `VEHICULO` y al menos un `PASAJEROS` son obligatorios.
+
+Regla de movimiento (todo o nada): al escoger un vehiculo, solo sale si TODO el camino
+hasta el borde esta libre y hay una zona de parqueo libre. Si no, no se mueve.
 Ver `niveles/nivel1.txt`, `nivel2.txt` y `nivel3.txt` como ejemplos.
 
 ## Quien hace que

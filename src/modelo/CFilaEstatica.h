@@ -31,18 +31,25 @@ using namespace std;
 class CFilaEstatica
 {
   private:
-    vector<CPasajero> pasajeros;
+    vector<CPasajero> pasajeros;  ///< el primero del vector es el siguiente en salir
 
   public:
+    /// @param secuencia Pasajeros en el orden exacto en que deben salir.
     explicit CFilaEstatica(const vector<CPasajero>& secuencia);
 
+    /// @return true si ya no quedan pasajeros.
     bool estaVacia() const;
+    /// @return Cuantos pasajeros quedan.
     int cantidadRestante() const;
 
-    // No saca al pasajero, solo lo consulta. nullptr si la fila esta vacia.
+    /// @return El primer pasajero sin sacarlo, o nullptr si la fila esta vacia.
     const CPasajero* verPrimero() const;
 
-    // Saca al primer pasajero y lo copia en 'pasajeroSacado'. false si la fila estaba vacia.
+    /**
+     * @brief Saca al primer pasajero de la fila.
+     * @param pasajeroSacado Aqui se copia el pasajero que salio.
+     * @return false si la fila estaba vacia (no cambia nada).
+     */
     bool sacarPrimero(CPasajero& pasajeroSacado);
 };
 

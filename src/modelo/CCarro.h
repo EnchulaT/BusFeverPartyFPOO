@@ -10,7 +10,7 @@
  *     - Representar un vehiculo pequenio. Segun el enunciado ocupa normalmente
  *       1 o 2 celdas y tiene menor capacidad de pasajeros que un bus.
  *   Colaboradores:
- *     - CVehiculo: clase base, de ahi hereda posicion/orientacion/color/etc.
+ *     - CVehiculo: clase base, de ahi hereda posicion/direccion/color/etc.
  *
  * REGLAS DEL CONTRATO:
  *   - getTipo() siempre debe devolver TipoVehiculo::CARRO.
@@ -25,7 +25,9 @@
 class CCarro : public CVehiculo
 {
   public:
-    CCarro(int id, Color color, Orientacion orientacion, int largo, int capacidadMaxima, CPosicion posicion);
+    /// Mismos datos que CVehiculo::CVehiculo.
+    CCarro(int id, Color color, Direccion direccion, int largo, int capacidadMaxima, CPosicion posicion);
+    /// @return Siempre TipoVehiculo::CARRO.
     TipoVehiculo getTipo() const override;
 };
 

@@ -30,6 +30,8 @@
  *     estaba vacia.
  *   - girar() rota todas las posiciones una celda (el sentido de giro lo define
  *     y documenta el equipo).
+ *   - verPasajeroEn(i) deja ver cualquier posicion sin sacar a nadie: 0 es el
+ *     embarque, 1 el siguiente en llegar al embarque, y asi sucesivamente.
  */
 #ifndef _CFILAROTATORIA_H_
 #define _CFILAROTATORIA_H_
@@ -42,26 +44,42 @@ using namespace std;
 class CFilaRotatoria
 {
   private:
-    vector<optional<CPasajero>> posiciones;
+    vector<optional<CPasajero>> posiciones;  ///< indice 0 = embarque; vacio = puesto libre
 
   public:
+    /// @param capacidad Cuantos puestos tiene. Empieza con todos vacios.
     explicit CFilaRotatoria(int capacidad);
 
+    /// @return Cuantos puestos tiene.
     int getCapacidad() const;
+    /// @return true si no hay ningun puesto vacio.
     bool estaLlena() const;
+    /// @return true si todos los puestos estan vacios.
     bool estaVacia() const;
 
-    // nullptr si la posicion de embarque esta vacia.
+    /// @return El pasajero en el embarque, o nullptr si ese puesto esta vacio.
     const CPasajero* verPasajeroEnEmbarque() const;
 
-    // Si hay una posicion vacia, saca el primero de 'filaEstatica' y lo coloca ahi.
-    // Devuelve false si no rellano nada (fila llena o filaEstatica vacia).
+    /**
+     * @param indice Puesto a consultar (0 es el embarque).
+     * @return El pasajero de ese puesto, o nullptr si esta vacio o no existe.
+     */
+    const CPasajero* verPasajeroEn(int indice) const;
+
+    /**
+     * @brief Llena el primer puesto vacio (desde el embarque) con el primero de la fila estatica.
+     * @param filaEstatica De donde sale el pasajero.
+     * @return false si no relleno nada (fila llena o filaEstatica vacia).
+     */
     bool intentarRellenar(CFilaEstatica& filaEstatica);
 
-    // Quita al pasajero de la posicion de embarque. false si ya estaba vacia.
+    /**
+     * @brief Quita al pasajero del embarque porque subio a un vehiculo.
+     * @return false si el embarque ya estaba vacio.
+     */
     bool sacarPasajeroEnEmbarque();
 
-    // Rota todas las posiciones una celda.
+    /// Gira una posicion: el del puesto 1 pasa al embarque y el del embarque pasa al final.
     void girar();
 };
 

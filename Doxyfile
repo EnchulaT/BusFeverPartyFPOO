@@ -1,0 +1,14 @@
+# Configuracion de Doxygen. Para generar la documentacion: doxygen
+# El resultado queda en docs/doxygen/html/index.html
+PROJECT_NAME           = "Bus Fever Party! FPOO-C++ Edition"
+OUTPUT_LANGUAGE        = Spanish
+INPUT                  = README.md src
+RECURSIVE              = YES
+FILE_PATTERNS          = *.h *.cpp *.md
+USE_MDFILE_AS_MAINPAGE = README.md
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+JAVADOC_AUTOBRIEF      = YES
+OUTPUT_DIRECTORY       = docs/doxygen
+GENERATE_LATEX         = NO
