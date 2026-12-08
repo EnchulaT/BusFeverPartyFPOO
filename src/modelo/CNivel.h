@@ -25,7 +25,7 @@ struct CVehiculoDatos {
     TipoVehiculo tipo;
     Color color;
     CPosicion posicion;
-    Orientacion orientacion;
+    Direccion direccion;
     int largo;
     int capacidad;
 };
@@ -33,6 +33,7 @@ struct CVehiculoDatos {
 struct CNivel {
     int filas = 0;
     int columnas = 0;
+    int capacidadFilaRotatoria = 0;
     vector<CVehiculoDatos> vehiculos;
     vector<Color> secuenciaPasajeros;  // en el orden exacto en que deben salir
 };

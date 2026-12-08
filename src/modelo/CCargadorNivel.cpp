@@ -20,9 +20,11 @@ static bool textoATipo(const string& texto, TipoVehiculo& tipo) {
     return false;
 }
 
-static bool textoAOrientacion(const string& texto, Orientacion& orientacion) {
-    if (texto == "H") { orientacion = Orientacion::HORIZONTAL; return true; }
-    if (texto == "V") { orientacion = Orientacion::VERTICAL;   return true; }
+static bool textoADireccion(const string& texto, Direccion& direccion) {
+    if (texto == "N") { direccion = Direccion::NORTE; return true; }
+    if (texto == "S") { direccion = Direccion::SUR;   return true; }
+    if (texto == "E") { direccion = Direccion::ESTE;  return true; }
+    if (texto == "O") { direccion = Direccion::OESTE; return true; }
     return false;
 }
 
@@ -34,7 +36,8 @@ static bool sobraTexto(istringstream& linea) {
 static bool leerTablero(istringstream& linea, CNivel& nivel) {
     int filas;
     int columnas;
-    if (!(linea >> filas >> columnas) || filas <= 0 || columnas <= 0 || sobraTexto(linea)) {
+    if (nivel.filas != 0 || !(linea >> filas >> columnas) ||
+        filas <= 0 || columnas <= 0 || sobraTexto(linea)) {
         return false;
     }
     nivel.filas = filas;
@@ -42,18 +45,28 @@ static bool leerTablero(istringstream& linea, CNivel& nivel) {
     return true;
 }
 
+static bool leerFilaRotatoria(istringstream& linea, CNivel& nivel) {
+    int capacidad;
+    if (nivel.capacidadFilaRotatoria != 0 || !(linea >> capacidad) ||
+        capacidad <= 0 || sobraTexto(linea)) {
+        return false;
+    }
+    nivel.capacidadFilaRotatoria = capacidad;
+    return true;
+}
+
 static bool leerVehiculo(istringstream& linea, CNivel& nivel) {
     string tipo;
     string color;
-    string orientacion;
+    string direccion;
     CVehiculoDatos datos;
 
     if (!(linea >> tipo >> color >> datos.posicion.fila >> datos.posicion.columna
-                >> orientacion >> datos.largo >> datos.capacidad)) {
+                >> direccion >> datos.largo >> datos.capacidad)) {
         return false;
     }
     if (!textoATipo(tipo, datos.tipo) || !textoAColor(color, datos.color) ||
-        !textoAOrientacion(orientacion, datos.orientacion)) {
+        !textoADireccion(direccion, datos.direccion)) {
         return false;
     }
     if (datos.posicion.fila < 0 || datos.posicion.columna < 0 ||
@@ -84,7 +97,7 @@ static bool leerPasajeros(istringstream& linea, CNivel& nivel) {
 }
 
 static bool cabeEnElTablero(const CVehiculoDatos& datos, const CNivel& nivel) {
-    if (datos.orientacion == Orientacion::HORIZONTAL) {
+    if (datos.direccion == Direccion::ESTE || datos.direccion == Direccion::OESTE) {
         return datos.posicion.fila < nivel.filas &&
                datos.posicion.columna + datos.largo - 1 < nivel.columnas;
     }
@@ -100,7 +113,6 @@ bool CCargadorNivel::cargar(const string& rutaArchivo, CNivel& nivelResultado) c
 
     // Se llena una copia: nivelResultado solo cambia si TODO el archivo es valido.
     CNivel nivel;
-    bool tieneTablero = false;
     string textoLinea;
 
     while (getline(archivo, textoLinea)) {
@@ -112,10 +124,13 @@ bool CCargadorNivel::cargar(const string& rutaArchivo, CNivel& nivelResultado) c
         }
 
         if (palabra == "TABLERO") {
-            if (tieneTablero || !leerTablero(linea, nivel)) {
+            if (!leerTablero(linea, nivel)) {
                 return false;
             }
-            tieneTablero = true;
+        } else if (palabra == "FILA_ROTATORIA") {
+            if (!leerFilaRotatoria(linea, nivel)) {
+                return false;
+            }
         } else if (palabra == "VEHICULO") {
             if (!leerVehiculo(linea, nivel)) {
                 return false;
@@ -129,7 +144,8 @@ bool CCargadorNivel::cargar(const string& rutaArchivo, CNivel& nivelResultado) c
         }
     }
 
-    if (!tieneTablero || nivel.vehiculos.size() == 0 || nivel.secuenciaPasajeros.size() == 0) {
+    if (nivel.filas == 0 || nivel.capacidadFilaRotatoria == 0 ||
+        nivel.vehiculos.size() == 0 || nivel.secuenciaPasajeros.size() == 0) {
         return false;
     }
 

@@ -24,20 +24,23 @@
  *      pasajero aborda (subirPasajero + sacarPasajeroEnEmbarque) y la fila
  *      rotatoria se rellena desde la fila estatica (intentarRellenar).
  *   2. Si ningun vehiculo puede recibirlo, la fila rotatoria gira una posicion.
- *   3. El ciclo se repite hasta que nadie en la posicion de embarque pueda
- *      abordar, o hasta que no queden pasajeros.
- *   - Un vehiculo que completa su capacidad debe abandonar su zona de parqueo
- *     (liberarla) segun las reglas del enunciado.
- *   - Victoria: no quedan pasajeros ni en la fila estatica, ni en la fila
- *     rotatoria, ni pendientes de abordar.
- *   - Derrota: las 4 zonas de parqueo estan ocupadas Y ningun pasajero en la
- *     posicion de embarque puede abordar ningun vehiculo estacionado (el
- *     trafico queda bloqueado para siempre).
+ *   3. El ciclo se repite hasta que NINGUN pasajero de la fila rotatoria (en
+ *      cualquier posicion) pueda abordar, o hasta que no queden pasajeros.
+ *   - Un vehiculo que completa su capacidad abandona su zona de parqueo: la
+ *     zona queda libre y el vehiculo pasa a RETIRADO.
+ *   - Victoria: no quedan pasajeros ni en la fila estatica ni en la rotatoria.
+ *   - Derrota: las 4 zonas de parqueo estan ocupadas Y ningun pasajero de la
+ *     fila rotatoria puede abordar ningun vehiculo estacionado (el trafico
+ *     queda bloqueado para siempre).
+ *   - Cada jugarTurno() borra los eventos anteriores y anota lo que va pasando
+ *     (ver CEvento.h). Un id invalido o una partida terminada no anotan nada.
  */
 #ifndef _CCONTROLADORJUEGO_H_
 #define _CCONTROLADORJUEGO_H_
 
+#include <vector>
 #include "CTipos.h"
+#include "CEvento.h"
 #include "CTablero.h"
 #include "CFilaEstatica.h"
 #include "CFilaRotatoria.h"
@@ -48,6 +51,14 @@ private:
     CFilaEstatica& filaEstatica;
     CFilaRotatoria& filaRotatoria;
     EstadoJuego estado;
+    vector<CEvento> eventos;
+
+    // Zona (0 a 3) con un vehiculo de ese color y asientos libres; -1 si no hay.
+    int buscarZonaParaColor(Color color) const;
+    bool alguienPuedeAbordar() const;
+    // Zona (0 a 3) donde esta parqueado ese vehiculo; -1 si no esta en ninguna.
+    int zonaDe(int idVehiculo) const;
+    void anotarEvento(TipoEvento tipo, int idVehiculo, int zona, Color color);
 
 public:
     CControladorJuego(
@@ -65,6 +76,8 @@ public:
     bool verificarVictoria() const;
 
     bool verificarDerrota() const;
+
+    const vector<CEvento>& getEventosUltimoTurno() const;
 };
 
 #endif

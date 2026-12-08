@@ -40,14 +40,10 @@ using namespace std;
 // Crea el vehiculo concreto (CCarro o CBus) a partir de los datos leidos del nivel.
 static unique_ptr<CVehiculo> crearVehiculo(int id, const CVehiculoDatos& datos) {
     if (datos.tipo == TipoVehiculo::BUS) {
-        return make_unique<CBus>(id, datos.color, datos.orientacion, datos.largo, datos.capacidad, datos.posicion);
+        return make_unique<CBus>(id, datos.color, datos.direccion, datos.largo, datos.capacidad, datos.posicion);
     }
-    return make_unique<CCarro>(id, datos.color, datos.orientacion, datos.largo, datos.capacidad, datos.posicion);
+    return make_unique<CCarro>(id, datos.color, datos.direccion, datos.largo, datos.capacidad, datos.posicion);
 }
-
-// Capacidad de la fila rotatoria. El equipo puede ajustarla o leerla del nivel
-// si decide agregar esa opcion al formato de archivo.
-static const int CAPACIDAD_FILA_ROTATORIA = 6;
 
 int main(int argc, char* argv[]) {
     string rutaNivel = (argc > 1) ? argv[1] : "niveles/nivel1.txt";
@@ -62,7 +58,11 @@ int main(int argc, char* argv[]) {
     CTablero tablero(nivel.filas, nivel.columnas);
     int siguienteId = 1;
     for (const CVehiculoDatos& datos : nivel.vehiculos) {
-        tablero.agregarVehiculo(crearVehiculo(siguienteId, datos));
+        // nullptr = el vehiculo choca con otro o se sale del tablero: el nivel esta mal hecho.
+        if (tablero.agregarVehiculo(crearVehiculo(siguienteId, datos)) == nullptr) {
+            cerr << "El vehiculo " << siguienteId << " del nivel choca con otro: " << rutaNivel << endl;
+            return 1;
+        }
         siguienteId++;
     }
 
@@ -71,7 +71,7 @@ int main(int argc, char* argv[]) {
         secuencia.push_back(CPasajero(color));
     }
     CFilaEstatica filaEstatica(secuencia);
-    CFilaRotatoria filaRotatoria(CAPACIDAD_FILA_ROTATORIA);
+    CFilaRotatoria filaRotatoria(nivel.capacidadFilaRotatoria);
 
     // Llenado inicial de la fila rotatoria desde la fila estatica.
     while (filaRotatoria.intentarRellenar(filaEstatica)) {
@@ -91,7 +91,9 @@ int main(int argc, char* argv[]) {
         int idVehiculo = vista.pedirVehiculoAMover(tablero);
         if (idVehiculo == -1) break;  // entrada terminada (EOF)
 
-        controlador.jugarTurno(idVehiculo);
+        ResultadoMovimiento resultado = controlador.jugarTurno(idVehiculo);
+        vista.mostrarEventos(controlador.getEventosUltimoTurno());
+        vista.mostrarResultadoMovimiento(resultado);
     }
 
     vista.mostrarResultadoFinal(controlador.getEstado());
