@@ -1,8 +1,6 @@
 /**
  * @file CFilaRotatoria.h
- * @brief CONTRATO del modulo Fila Rotatoria de pasajeros.
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Fila Rotatoria de pasajeros.
  *
  * Estandar CRC:
  *   Clase: CFilaRotatoria
@@ -19,7 +17,7 @@
  *     - CControladorJuego: dirige el ciclo de embarque (ver ejecutarCicloEmbarque
  *       en CControladorJuego.h), llamando a estos metodos en el orden correcto.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - La posicion de embarque es siempre el mismo indice logico (el equipo decide
  *     si es el indice 0 u otro, pero debe documentarlo y ser consistente).
  *   - intentarRellenar() debe llenar como maximo UNA posicion vacia por llamada

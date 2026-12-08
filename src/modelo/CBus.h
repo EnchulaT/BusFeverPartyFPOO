@@ -1,8 +1,6 @@
 /**
  * @file CBus.h
- * @brief CONTRATO del modulo Bus (subclase de CVehiculo).
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Bus (subclase de CVehiculo).
  *
  * Estandar CRC:
  *   Clase: CBus (hereda de CVehiculo)
@@ -12,7 +10,7 @@
  *   Colaboradores:
  *     - CVehiculo: clase base.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - getTipo() siempre debe devolver TipoVehiculo::BUS.
  *   - Mismo criterio que CCarro: 'largo' y 'capacidad' llegan desde el archivo
  *     de nivel (via CCargadorNivel), no se fuerzan valores fijos aqui.

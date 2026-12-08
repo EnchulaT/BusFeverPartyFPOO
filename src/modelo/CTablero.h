@@ -1,8 +1,6 @@
 /**
  * @file CTablero.h
- * @brief CONTRATO del modulo Tablero.
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Tablero.
  *
  * Estandar CRC:
  *   Clase: CTablero
@@ -18,7 +16,7 @@
  *     - CCargadorNivel / CNivel: a partir de ahi se construye el tablero inicial.
  *     - CControladorJuego: le pide mover vehiculos y consulta sus zonas de parqueo.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - El tablero es duenio de la memoria de los vehiculos (los recibe por
  *     unique_ptr en agregarVehiculo y los libera automaticamente al destruirse).
  *   - agregarVehiculo() devuelve nullptr si la posicion inicial del vehiculo choca
@@ -91,7 +89,7 @@ class CTablero
     /**
      * @brief Intenta sacar un vehiculo por el borde al que mira (todo o nada).
      * @param idVehiculo Id del vehiculo a mover.
-     * @return Que paso (ver reglas del contrato arriba).
+     * @return Que paso (ver reglas arriba).
      */
     ResultadoMovimiento moverVehiculo(int idVehiculo);
 

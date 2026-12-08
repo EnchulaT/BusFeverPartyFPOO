@@ -1,8 +1,6 @@
 /**
  * @file CZonaParqueo.h
- * @brief CONTRATO del modulo Zona de Parqueo.
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Zona de Parqueo.
  *
  * Estandar CRC:
  *   Clase: CZonaParqueo
@@ -16,7 +14,7 @@
  *     - CTablero: duenio de las 4 zonas de parqueo.
  *     - CControladorJuego: consulta y libera zonas durante el ciclo de embarque.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - asignarVehiculo() debe fallar (devolver false, no asignar nada) si la zona
  *     ya estaba ocupada.
  *   - liberar() deja la zona libre (vehiculoEstacionado = nullptr) sin importar

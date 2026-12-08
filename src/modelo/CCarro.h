@@ -1,8 +1,6 @@
 /**
  * @file CCarro.h
- * @brief CONTRATO del modulo Carro (subclase de CVehiculo).
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Carro (subclase de CVehiculo).
  *
  * Estandar CRC:
  *   Clase: CCarro (hereda de CVehiculo)
@@ -12,7 +10,7 @@
  *   Colaboradores:
  *     - CVehiculo: clase base, de ahi hereda posicion/direccion/color/etc.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - getTipo() siempre debe devolver TipoVehiculo::CARRO.
  *   - El constructor recibe los mismos datos que CVehiculo (le llega desde
  *     CCargadorNivel, que lee 'largo' y 'capacidad' del archivo de nivel: no se

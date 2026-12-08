@@ -11,11 +11,7 @@
 
     Repositorio: https://github.com/EnchulaT/BusFeverPartyFPOO
 
-    main.cpp - arma el juego a partir de los contratos y corre el ciclo de turnos.
-
-    EN PRINCIPIO NO SE EDITA (como en el Taller 5), pero como aqui solo hay un
-    equipo, si necesitan ajustar el 'cableado' (por ejemplo la ruta del nivel por
-    defecto) esta bien que lo modifiquen y avisen al resto.
+    main.cpp - arma las piezas del juego y corre el ciclo de turnos.
 
     Uso: ./busfeverparty [ruta del nivel]        (consola, por defecto niveles/nivel1.txt)
          ./busfeverparty_sfml [ruta del nivel]   (grafica, se compila con: make sfml)

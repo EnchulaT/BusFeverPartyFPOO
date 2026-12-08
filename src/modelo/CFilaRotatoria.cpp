@@ -2,7 +2,7 @@
     Proyecto: Bus Fever Party! FPOO-C++ Edition
     Modulo: Fila Rotatoria de pasajeros
 
-    Decisiones del equipo (ver REGLAS DEL CONTRATO en CFilaRotatoria.h):
+    Decisiones del equipo (ver las reglas en CFilaRotatoria.h):
     - La posicion de embarque es el indice 0 (POSICION_EMBARQUE).
     - girar() funciona como un carrusel: cada pasajero avanza un puesto hacia
       el embarque (el del indice 1 pasa al 0) y el que estaba en embarque pasa

@@ -6,8 +6,8 @@
  * Estructura de datos simple (sin logica propia mas alla de comparar). Se usa en todo
  * el proyecto para ubicar vehiculos y validar colisiones.
  *
- * Ya esta implementada por completo (igual que CMedicamento en el Taller 5): no es un
- * contrato de ningun modulo, se puede usar libremente.
+ * Ya esta implementada por completo (igual que CMedicamento en el Taller 5): no pertenece
+ * a ningun modulo, se puede usar libremente.
  *
  * @author Equipo Bus Fever Party! FPOO-C++ Edition
  */

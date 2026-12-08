@@ -1,8 +1,6 @@
 /**
  * @file IVista.h
- * @brief CONTRATO: lo que toda vista del juego debe saber hacer (interfaz).
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Lo que toda vista del juego debe saber hacer (interfaz).
  *
  * Estandar CRC:
  *   Clase: IVista (abstracta, solo metodos virtuales puros)
@@ -14,7 +12,7 @@
  *     - CControladorJuego: la usa sin saber si es la consola o SFML.
  *     - CVistaConsola y CVistaSFML: la implementan.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - leerAccion() devuelve el id del vehiculo escogido, o -1 si el jugador
  *     quiere salir (se acabo la entrada o cerro la ventana).
  *   - Ninguna vista cambia el modelo: solo lo lee (por eso recibe referencias const).

@@ -24,8 +24,8 @@
  *
  * -----------------------------------------------------------------------------
  *
- * Ya esta implementada por completo (igual que CMedicamento en el Taller 5): no es un
- * contrato de ningun modulo, se puede usar libremente.
+ * Ya esta implementada por completo (igual que CMedicamento en el Taller 5): no pertenece
+ * a ningun modulo, se puede usar libremente.
  *
  * @author Equipo Bus Fever Party! FPOO-C++ Edition
  */

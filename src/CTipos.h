@@ -7,7 +7,7 @@
  * vehiculo, estado de la partida) para que todos los modulos (modelo, vista, controlador)
  * hablen el mismo idioma. No contiene logica de negocio.
  *
- * No es un contrato de un modulo en particular: es de uso libre para todo el equipo.
+ * No pertenece a un modulo en particular: es de uso libre para todo el equipo.
  * Si se necesita un color o estado nuevo, se agrega aqui y se avisa al resto del equipo
  * (afecta a CCargadorNivel, que parsea estos nombres desde el archivo de nivel, y a
  * CVistaConsola, que los imprime).

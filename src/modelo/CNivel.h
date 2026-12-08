@@ -7,9 +7,9 @@
  * modelo (CTablero, CFilaEstatica), que construyen sus objetos reales a partir de
  * estos datos simples. No tiene logica de negocio, es solo un contenedor.
  *
- * Ya esta implementada por completo (como CPosicion y CPasajero): no es un contrato
- * de ningun modulo en particular, pero CCargadorNivel SI debe llenarla correctamente
- * (eso si es parte de su contrato).
+ * Ya esta implementada por completo (como CPosicion y CPasajero): no pertenece
+ * a ningun modulo en particular, pero CCargadorNivel SI debe llenarla correctamente
+ * (eso si es parte de su interfaz).
  *
  * @author Equipo Bus Fever Party! FPOO-C++ Edition
  */

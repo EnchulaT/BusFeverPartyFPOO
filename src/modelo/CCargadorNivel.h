@@ -1,8 +1,6 @@
 /**
  * @file CCargadorNivel.h
- * @brief CONTRATO del modulo de Persistencia (lectura de niveles).
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief de Persistencia (lectura de niveles).
  *
  * Estandar CRC:
  *   Clase: CCargadorNivel
@@ -22,7 +20,7 @@
  *   ... (una linea VEHICULO por cada vehiculo)
  *   PASAJEROS <COLOR> <cantidad> <COLOR> <cantidad> ...
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - cargar() devuelve false (y NO modifica 'nivelResultado') si el archivo no
  *     existe o esta mal formado (por ejemplo, un color o tipo de vehiculo que no
  *     reconoce, o una linea TABLERO con valores invalidos).

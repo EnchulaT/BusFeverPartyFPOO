@@ -1,8 +1,6 @@
 /**
  * @file CEvento.h
- * @brief CONTRATO: lo que paso en un turno, en orden.
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Lo que paso en un turno, en orden.
  *
  * CControladorJuego guarda la lista de eventos del ultimo turno y la vista la
  * lee para contarle al jugador que paso (en consola, o animarlo en SFML).

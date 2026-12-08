@@ -1,8 +1,6 @@
 /**
  * @file CControladorJuego.h
- * @brief CONTRATO del modulo Controlador (logica de negocio del juego).
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Controlador (logica de negocio del juego).
  *
  * Estandar CRC:
  *   Clase: CControladorJuego
@@ -21,7 +19,7 @@
  *     - CVehiculo: sube pasajeros, consulta color/capacidad.
  *     - IVista: cualquier vista (consola o SFML); el controlador no sabe cual es.
  *
- * REGLAS DEL CONTRATO (resumen del ciclo de embarque, ver enunciado seccion 2):
+ * Reglas del ciclo de embarque (resumen, ver enunciado seccion 2):
  *   1. Se examina el pasajero en la posicion de embarque de la fila rotatoria.
  *      Si hay un vehiculo PARQUEADO del mismo color con asientos libres, el
  *      pasajero aborda (subirPasajero + sacarPasajeroEnEmbarque) y la fila

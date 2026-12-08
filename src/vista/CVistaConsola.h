@@ -1,8 +1,6 @@
 /**
  * @file CVistaConsola.h
- * @brief CONTRATO del modulo Vista (interfaz de consola).
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Vista (interfaz de consola).
  *
  * Estandar CRC:
  *   Clase: CVistaConsola (implementa IVista)
@@ -17,7 +15,7 @@
  *       todo lo que muestra.
  *     - IVista: la interfaz que implementa para que el controlador la use.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - No se exige una representacion grafica elaborada: puede ser tan simple
  *     como imprimir ids/colores en texto. La prioridad (ver enunciado) es que
  *     la logica funcione, no la estetica.
@@ -25,7 +23,7 @@
  *     para que el programa pueda terminar en vez de quedarse esperando para
  *     siempre (importante para poder probar con stringstream/pruebas).
  *   - La conversion de Color a texto (para mostrarlo) es responsabilidad de
- *     este modulo (puede ser un metodo privado, no esta en el contrato publico).
+ *     este modulo (puede ser un metodo privado, no esta en la interfaz publica).
  */
 #ifndef _CVISTACONSOLA_H_
 #define _CVISTACONSOLA_H_

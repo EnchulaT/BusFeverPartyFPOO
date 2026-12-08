@@ -5,7 +5,7 @@
  * @details
  * La vista solo MUESTRA datos y LEE lo que escribe el usuario. No decide nada
  * del juego: toda la informacion sale de los getters del Modelo (CTablero,
- * las filas de pasajeros y los vehiculos). El contrato de la clase esta en
+ * las filas de pasajeros y los vehiculos). La interfaz de la clase esta en
  * CVistaConsola.h.
  *
  * @author Equipo Bus Fever Party! FPOO-C++ Edition
@@ -26,7 +26,7 @@ const int ANCHO_NUMERO_FILA = 3;
 
 // -----------------------------------------------------------------------------
 // Funciones auxiliares. Son "static": solo existen dentro de este archivo y no
-// forman parte del contrato publico de CVistaConsola.
+// forman parte de la interfaz publica de CVistaConsola.
 // -----------------------------------------------------------------------------
 
 /**
@@ -253,7 +253,7 @@ void CVistaConsola::mostrarZonasParqueo(const CTablero& tablero) const {
 
 /**
  * @details Repite la pregunta mientras el usuario escriba algo que no sea un
- *          numero. Si la entrada se termina (EOF) devuelve -1, como pide el contrato.
+ *          numero. Si la entrada se termina (EOF) devuelve -1, como pide la interfaz.
  * @return El id escrito por el usuario, o -1 si la entrada termino.
  */
 int CVistaConsola::pedirVehiculoAMover(const CTablero& tablero) const {

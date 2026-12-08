@@ -1,9 +1,8 @@
-# Bus Fever Party! FPOO-C++ Edition
+# Bus Fever Party!
 
-Proyecto de curso de Fundamentos de Programacion Orientada a Objetos (Univalle).
-Implementa el juego "Bus Fever Party!" en C++ con arquitectura MVC y principios SOLID.
-
-Enunciado completo: ver el PDF del proyecto que subio el profesor.
+Juego de tablero en C++17 para el curso de Fundamentos de Programacion Orientada a
+Objetos de la Universidad del Valle. Tiene una version de consola y una version
+grafica hecha con SFML 3.
 
 ## Integrantes
 
@@ -13,93 +12,57 @@ Enunciado completo: ver el PDF del proyecto que subio el profesor.
 - Juan Camilo Oliveros Fernandez
 - Juan Manuel Arboleda Benavidez
 
-Repositorio del proyecto: https://github.com/EnchulaT/BusFeverPartyFPOO
+Repositorio: https://github.com/EnchulaT/BusFeverPartyFPOO
 
-## Como esta organizado
+## Como se juega
 
-Mismo esquema de "contratos" que usamos en el Taller 5 (Drogueria con GitHub), pero
-aqui con un solo equipo: cada quien puede tomar uno o varios modulos y trabajar en
-paralelo sin bloquear a los demas, porque todos programan contra un header (.h) que
-ya define que recibe y que devuelve cada metodo, y un .cpp con un STUB que ya compila.
+El tablero es una grilla con carros y buses. Cada vehiculo mira hacia el norte, sur,
+este u oeste, y solo puede salir por ese borde si el camino esta despejado y hay una
+zona de parqueo libre. Cuando sale, queda estacionado en una de las cuatro zonas y
+empieza el embarque: los pasajeros de su color que estan en la fila rotatoria suben
+si hay cupo. Si el vehiculo se llena, la zona queda libre otra vez.
 
-- Un header `.h` = el CONTRATO del modulo: dice que metodos tiene la clase, que
-  recibe, que devuelve y que reglas debe cumplir (comentario al inicio del archivo,
-  formato CRC: Clase - Responsabilidad - Colaboracion).
-- El `.cpp` de cada modulo trae un STUB (compila, pero los metodos no hacen nada
-  util todavia, o devuelven un valor por defecto): hay que reemplazarlo por la
-  implementacion real.
-- `pruebas/test_<modulo>.cpp`: pruebas iniciales + comentarios TODO con ideas de
-  casos para agregar. Usan el mismo `minitest.h` del Taller 5.
-
-## Estructura del repositorio
-
-```
-src/
-  CTipos.h            enums compartidos (Color, Direccion, EstadoVehiculo, EstadoJuego...)
-  CPosicion.h         struct (fila, columna) - ya implementado
-  CEvento.h           lo que paso en un turno (para mostrarlo o animarlo) (CONTRATO)
-  CPasajero.*          clase simple (color) - ya implementada
-  main.cpp             arma el juego, escoge la vista y se la pasa al controlador
-  modelo/
-    CVehiculo.*         clase base abstracta (CONTRATO)
-    CCarro.* CBus.*     subclases de CVehiculo (CONTRATO)
-    CZonaParqueo.*      una de las 4 zonas de parqueo (CONTRATO)
-    CFilaEstatica.*     cola completa de pasajeros (CONTRATO)
-    CFilaRotatoria.*    cola circular de embarque (CONTRATO)
-    CNivel.h             DTO con los datos de un nivel ya leido - ya implementado
-    CCargadorNivel.*    lee el archivo .txt de un nivel (CONTRATO, persistencia)
-    CTablero.*          grid, vehiculos y zonas de parqueo (CONTRATO)
-  controlador/
-    CControladorJuego.* logica de negocio: mover, ciclo de embarque, victoria/derrota (CONTRATO)
-  vista/
-    IVista.h            lo que toda vista sabe hacer: consola o SFML (CONTRATO)
-    CVistaConsola.*     interfaz de consola (CONTRATO)
-    CConfigAnimaciones.* CConfigSprites.*  leen assets/*.txt (sin SFML, con pruebas)
-  sfml/                 version grafica, solo se compila con 'make sfml'
-    CVistaSFML.*        ventana, tablero, anillo, zonas y animaciones
-    CFuentePixel.*      letras pixel art (no necesita archivo de fuente)
-assets/                 sprites PNG, sprites.txt, animaciones.txt y generar_sprites.py
-pruebas/                minitest.h + un test_<modulo>.cpp por modulo
-niveles/                archivos .txt de nivel (nivel1, nivel2, nivel3: dificultad creciente)
-docs/                   diagrama de clases UML, tarjetas CRC e informe tecnico (POO y SOLID)
-```
+Ganas cuando no queda ningun pasajero en las filas. Pierdes si las cuatro zonas
+estan ocupadas y ningun vehiculo parqueado puede recibir al pasajero que esta en la
+posicion de embarque.
 
 ## Compilar y correr
 
 ```bash
 mkdir -p build
-make              # compila el programa completo (ejecutable: busfeverparty)
-make test         # corre las pruebas de todos los modulos
-make run-tablero  # corre solo pruebas/test_tablero.cpp (cambie 'tablero' por su modulo)
+make
 ./busfeverparty niveles/nivel1.txt
 ```
 
-Requieren `g++` (C++17) y `make`.
+`make test` corre las pruebas de todos los modulos. `make run-tablero` corre solo
+las del tablero; cambia `tablero` por el nombre de otro modulo.
 
-### Version grafica (SFML 3, opcional)
+Requiere `g++` con C++17 y `make`.
+
+Para generar la documentacion con Doxygen, ejecuta `doxygen` en la raiz del
+repositorio; el HTML queda en `docs/doxygen/html/index.html`.
+
+### Version grafica
 
 ```bash
-make sfml                                   # ejecutable: busfeverparty_sfml
-./busfeverparty_sfml niveles/nivel2.txt     # correr desde la raiz (usa la carpeta assets/)
+make sfml
+./busfeverparty_sfml niveles/nivel2.txt
 ```
 
-- Se juega con el mouse: clic en un vehiculo para sacarlo. Al pasar el mouse por encima
-  se resaltan en el anillo los pasajeros de su color. `Esc` sale.
-- `make` y `make test` NO necesitan SFML; solo `make sfml`.
-- Instalar SFML 3:
-  - macOS: `brew install sfml` (el Makefile la encuentra solo).
-  - Linux: el paquete de SFML 3 de su distribucion (por ejemplo `libsfml-dev` si ya es 3.x).
-  - Windows (MSYS2/MinGW): `pacman -S mingw-w64-ucrt-x86_64-sfml` (revisen que sea 3.x), o descargar SFML 3 y
-    compilar con `make sfml SFML_DIR=C:/ruta/a/SFML` (y copiar las .dll junto al .exe).
-- Los tiempos de las animaciones estan en `assets/animaciones.txt` y los dibujos de los
-  vehiculos en `assets/sprites/` (un PNG de 64x16 por tipo y color: 4 cuadros de 16x16
-  mirando al este). Se pueden cambiar sin recompilar. `python3 assets/generar_sprites.py`
-  vuelve a crear los PNG originales.
+Necesita SFML 3.x. El Makefile la busca en el sistema; si esta en otra carpeta se
+pasa `SFML_DIR`. Hay que correr desde la raiz del repositorio porque carga los
+sprites de `assets/`.
 
-Para generar la documentacion Doxygen (si tienen `doxygen` instalado): `doxygen` en la
-raiz del repositorio. Queda en `docs/doxygen/html/index.html`.
+## Controles
 
-## Formato del archivo de nivel (.txt)
+En consola, el juego muestra el tablero y pide el numero del vehiculo que quieres
+mover.
+
+En la version grafica, haz clic sobre un vehiculo para sacarlo. Al pasar el mouse
+por encima se resaltan en la fila rotatoria los pasajeros de su color. `Esc` cierra
+la ventana.
+
+## Formato de los niveles
 
 ```
 # las lineas que empiezan con # son comentarios
@@ -110,31 +73,41 @@ VEHICULO <CARRO|BUS> <COLOR> <fila> <columna> <N|S|E|O> <largo> <capacidad>
 PASAJEROS <COLOR> <cantidad> <COLOR> <cantidad> ...
 ```
 
-Colores validos: ROJO, AZUL, AMARILLO, VERDE, MORADO, NARANJA, ROSA, CYAN (ver `CTipos.h`).
-Direccion: `N` (norte), `S` (sur), `E` (este) u `O` (oeste). Es hacia donde mira el
-vehiculo y el borde por donde sale. `E`/`O` son horizontales y `N`/`S` verticales.
-`<fila> <columna>` es siempre la celda de arriba a la izquierda del vehiculo: desde ahi
-ocupa `<largo>` celdas hacia la derecha (si es horizontal) o hacia abajo (si es vertical).
+Colores validos: ROJO, AZUL, AMARILLO, VERDE, MORADO, NARANJA, ROSA, CYAN (ver
+`CTipos.h`). `N`, `S`, `E` y `O` indican hacia donde mira el vehiculo y por que
+borde sale; `E` y `O` son horizontales, `N` y `S` verticales.
 
-`FILA_ROTATORIA` es cuantos puestos tiene la fila rotatoria en ese nivel. `TABLERO`,
-`FILA_ROTATORIA`, al menos un `VEHICULO` y al menos un `PASAJEROS` son obligatorios.
+`<fila> <columna>` es siempre la celda de arriba a la izquierda del vehiculo: desde
+ahi ocupa `<largo>` celdas hacia la derecha si es horizontal, o hacia abajo si es
+vertical. `TABLERO`, `FILA_ROTATORIA`, al menos un `VEHICULO` y al menos un
+`PASAJEROS` son obligatorios.
 
-Regla de movimiento (todo o nada): al escoger un vehiculo, solo sale si TODO el camino
-hasta el borde esta libre y hay una zona de parqueo libre. Si no, no se mueve.
-Ver `niveles/nivel1.txt`, `nivel2.txt` y `nivel3.txt` como ejemplos.
+Al escoger un vehiculo, solo sale si todo el camino hasta el borde esta libre y hay
+una zona de parqueo libre. Si no, se queda donde esta. Los tres archivos de
+`niveles/` sirven como ejemplo.
 
-## Quien hace que
+## Estructura del codigo
 
-Esto es trabajo nuestro, no esta repartido por el profesor como en el Taller 5: nos
-toca repartirnos los modulos entre nosotros. 
+- `src/modelo/`: vehiculos, tablero, zonas de parqueo, filas de pasajeros y lector
+  de niveles.
+- `src/controlador/`: `CControladorJuego`, con las reglas del turno y del embarque.
+- `src/vista/`: `IVista` y la vista de consola.
+- `src/sfml/`: la vista grafica, que solo se compila con `make sfml`.
+- `pruebas/`: `minitest.h` y un archivo de pruebas por modulo.
+- `niveles/`: los tres niveles.
+- `docs/`: diagrama de clases UML.
 
-| Area                       | Clases                                            |
-|-----------------------------|----------------------------------------------------|
-| Vehiculos y colisiones      | CVehiculo, CCarro, CBus                            |
-| Tablero y zonas de parqueo  | CTablero, CZonaParqueo                             |
-| Pasajeros y filas           | CFilaEstatica, CFilaRotatoria                      |
-| Persistencia (niveles)      | CCargadorNivel, CNivel                             |
-| Logica de negocio           | CControladorJuego                                  |
-| Interfaz de consola         | CVistaConsola                                      |
+## Limitaciones conocidas
 
-Vean `REGLAS.md` para la forma de trabajo con Git/GitHub.
+- La vista de consola no avisa cuando el numero de vehiculo no existe o el vehiculo
+  esta bloqueado; simplemente vuelve a pedir la jugada.
+- Hay que crear la carpeta `build/` a mano antes de compilar.
+- La version grafica necesita SFML 3.x y la carpeta `assets/` en el directorio desde
+  el que se ejecuta.
+- No tiene sonido.
+- Solo hay tres niveles.
+
+## Creditos
+
+Proyecto del curso de Fundamentos de Programacion Orientada a Objetos (Univalle).
+El enunciado original es el PDF que subio el profesor.

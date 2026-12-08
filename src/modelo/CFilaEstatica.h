@@ -1,8 +1,6 @@
 /**
  * @file CFilaEstatica.h
- * @brief CONTRATO del modulo Fila Estatica de pasajeros.
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO.
+ * @brief Fila Estatica de pasajeros.
  *
  * Estandar CRC:
  *   Clase: CFilaEstatica
@@ -16,7 +14,7 @@
  *     - CFilaRotatoria: le pide pasajeros (sacarPrimero) para rellenarse.
  *     - CCargadorNivel / CNivel: a partir de ahi se construye la secuencia inicial.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - El constructor recibe la secuencia YA ORDENADA tal como debe salir.
  *   - verPrimero() NO saca al pasajero, solo permite consultarlo (nullptr si vacia).
  *   - sacarPrimero() SI lo quita de la fila. Devuelve false (y no modifica nada)

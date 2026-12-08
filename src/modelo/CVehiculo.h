@@ -1,10 +1,6 @@
 /**
  * @file CVehiculo.h
- * @brief CONTRATO del modulo Vehiculo (clase base abstracta).
- *
- * ATENCION: ESTE ARCHIVO ES UN CONTRATO. En principio no se edita; si el equipo
- * decide que falta o sobra un metodo, se discute entre todos antes de cambiarlo
- * (aqui no hay 'profesor' que arbitre, asi que el acuerdo lo toman ustedes).
+ * @brief Vehiculo (clase base abstracta).
  *
  * Estandar CRC:
  *   Clase: CVehiculo (abstracta)
@@ -23,7 +19,7 @@
  *     - CPasajero / CControladorJuego: usan getColor() y subirPasajero() para el
  *       ciclo de embarque, y el controlador lo marca RETIRADO cuando se llena.
  *
- * REGLAS DEL CONTRATO:
+ * Reglas:
  *   - El vehiculo es abstracto: no se puede instanciar directamente, solo a traves
  *     de CCarro o CBus (ver getTipo()).
  *   - 'posicion' es siempre la celda de MENOR fila y columna del vehiculo.
@@ -49,7 +45,7 @@ class CVehiculo
     int largo;              ///< cuantas celdas ocupa
     int capacidadMaxima;    ///< cuantos pasajeros caben
     int pasajerosActuales;  ///< cuantos han subido
-    CPosicion posicion;     ///< celda de menor fila y columna (ver contrato)
+    CPosicion posicion;     ///< celda de menor fila y columna (ver reglas)
     EstadoVehiculo estado;  ///< en el tablero, parqueado o retirado
 
   public:
@@ -90,7 +86,7 @@ class CVehiculo
     /// @param nuevaPosicion Nueva celda de menor fila y columna.
     void setPosicion(const CPosicion& nuevaPosicion);
 
-    /// @return Todas las celdas que ocupa, en orden (ver nota del contrato).
+    /// @return Todas las celdas que ocupa, en orden (ver nota).
     vector<CPosicion> celdasOcupadas() const;
 
     /// @return Donde esta el vehiculo ahora.
