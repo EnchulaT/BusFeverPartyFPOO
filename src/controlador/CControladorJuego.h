@@ -11,12 +11,15 @@
  *     - Ejecutar el ciclo automatico de embarque de pasajeros descrito en el
  *       enunciado, cada vez que un vehiculo queda parqueado.
  *     - Calcular y exponer el estado de la partida (en curso / ganado / perdido).
+ *     - Coordinar la partida completa: pide la jugada a la vista, la procesa y le
+ *       pasa a la vista lo que paso (jugar).
  *     - Es la UNICA clase con logica de negocio "de alto nivel": no imprime nada
- *       (eso es trabajo de CVistaConsola) ni lee cin directamente.
+ *       ni lee cin directamente; todo eso lo hace la vista a traves de IVista.
  *   Colaboradores:
  *     - CTablero: mueve vehiculos, consulta zonas de parqueo.
  *     - CFilaEstatica / CFilaRotatoria: dirige el flujo de pasajeros.
  *     - CVehiculo: sube pasajeros, consulta color/capacidad.
+ *     - IVista: cualquier vista (consola o SFML); el controlador no sabe cual es.
  *
  * REGLAS DEL CONTRATO (resumen del ciclo de embarque, ver enunciado seccion 2):
  *   1. Se examina el pasajero en la posicion de embarque de la fila rotatoria.
@@ -44,6 +47,7 @@
 #include "CTablero.h"
 #include "CFilaEstatica.h"
 #include "CFilaRotatoria.h"
+#include "IVista.h"
 
 class CControladorJuego {
 private:
@@ -81,6 +85,15 @@ public:
      * @return El resultado del movimiento. ID_INVALIDO tambien si la partida ya termino.
      */
     ResultadoMovimiento jugarTurno(int idVehiculo);
+
+    /**
+     * @brief Juega la partida completa con la vista que le pasen.
+     * @details Repite: mostrar el estado, leer la jugada, jugar el turno y mostrar lo
+     *          que paso. Termina cuando se gana, se pierde o la vista devuelve -1
+     *          (el jugador quiere salir). Al final muestra el estado y el resultado.
+     * @param vista Consola, SFML o una vista falsa de las pruebas.
+     */
+    void jugar(IVista& vista);
 
     /// Sube pasajeros y gira la fila hasta que nadie mas pueda subir (reglas arriba).
     void ejecutarCicloEmbarque();

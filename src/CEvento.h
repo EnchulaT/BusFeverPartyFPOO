@@ -12,6 +12,8 @@
  *   BUS_SALE         idVehiculo, color del vehiculo
  *   BUS_PARQUEA      idVehiculo, zona, color del vehiculo
  *   PASAJERO_ABORDA  idVehiculo, zona, color del pasajero
+ *   FILA_RELLENA     color del pasajero que pasa de la fila estatica al embarque
+ *                    (el puesto que acaba de quedar libre)
  *   FILA_GIRA        ninguno
  *   BUS_LLENO        idVehiculo, zona, color del vehiculo (se va y libera la zona)
  */
@@ -25,6 +27,7 @@ enum class TipoEvento {
     BUS_SALE,        ///< el vehiculo salio del tablero
     BUS_PARQUEA,     ///< el vehiculo quedo en una zona de parqueo
     PASAJERO_ABORDA, ///< un pasajero subio a un vehiculo parqueado
+    FILA_RELLENA,    ///< llego un pasajero de la fila estatica a la rotatoria
     FILA_GIRA,       ///< la fila rotatoria giro una posicion
     BUS_LLENO        ///< el vehiculo se lleno y dejo libre su zona
 };

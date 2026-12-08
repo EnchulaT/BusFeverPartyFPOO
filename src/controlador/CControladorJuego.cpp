@@ -58,8 +58,15 @@ void CControladorJuego::ejecutarCicloEmbarque() {
 
             vehiculo->subirPasajero();
             filaRotatoria.sacarPasajeroEnEmbarque();
-            filaRotatoria.intentarRellenar(filaEstatica);
             anotarEvento(TipoEvento::PASAJERO_ABORDA, vehiculo->getId(), zona, colorPasajero);
+
+            const CPasajero* siguiente = filaEstatica.verPrimero();
+            if (siguiente != nullptr) {
+                Color colorSiguiente = siguiente->getColor();
+                if (filaRotatoria.intentarRellenar(filaEstatica)) {
+                    anotarEvento(TipoEvento::FILA_RELLENA, -1, -1, colorSiguiente);
+                }
+            }
 
             if (vehiculo->estaLleno()) {
                 zonaParqueo.liberar();
@@ -73,6 +80,20 @@ void CControladorJuego::ejecutarCicloEmbarque() {
             seguir = false;
         }
     }
+}
+
+void CControladorJuego::jugar(IVista& vista) {
+    while (estado == EstadoJuego::EN_CURSO) {
+        vista.mostrarEstado(tablero, filaEstatica, filaRotatoria);
+        int idVehiculo = vista.leerAccion(tablero);
+        if (idVehiculo == -1) {
+            break;
+        }
+        ResultadoMovimiento resultado = jugarTurno(idVehiculo);
+        vista.reproducirEventos(resultado, eventos);
+    }
+    vista.mostrarEstado(tablero, filaEstatica, filaRotatoria);
+    vista.mostrarFinal(estado);
 }
 
 EstadoJuego CControladorJuego::getEstado() const {

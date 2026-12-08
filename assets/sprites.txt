@@ -1,0 +1,21 @@
+# Que PNG usa cada vehiculo. Los PNG estan en assets/sprites/.
+# Cada PNG mide 64x16: 4 cuadros de 16x16 vistos desde arriba y mirando al ESTE:
+# completo (largo 1), cola, medio y frente. Se pueden editar con cualquier programa de dibujo.
+# Si falta un PNG, el juego dibuja un rectangulo del color del vehiculo y avisa por consola.
+# SPRITE <CARRO|BUS> <COLOR> <archivo.png>
+SPRITE CARRO ROJO carro_rojo.png
+SPRITE BUS ROJO bus_rojo.png
+SPRITE CARRO AZUL carro_azul.png
+SPRITE BUS AZUL bus_azul.png
+SPRITE CARRO AMARILLO carro_amarillo.png
+SPRITE BUS AMARILLO bus_amarillo.png
+SPRITE CARRO VERDE carro_verde.png
+SPRITE BUS VERDE bus_verde.png
+SPRITE CARRO MORADO carro_morado.png
+SPRITE BUS MORADO bus_morado.png
+SPRITE CARRO NARANJA carro_naranja.png
+SPRITE BUS NARANJA bus_naranja.png
+SPRITE CARRO ROSA carro_rosa.png
+SPRITE BUS ROSA bus_rosa.png
+SPRITE CARRO CYAN carro_cyan.png
+SPRITE BUS CYAN bus_cyan.png
