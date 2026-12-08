@@ -36,10 +36,13 @@
 class CPasajero
 {
   private:
-    Color color;
+    Color color; ///< color del vehiculo al que puede subir
 
   public:
+    /// @param color Color del pasajero.
     explicit CPasajero(Color color);
+
+    /// @return El color del pasajero.
     Color getColor() const;
 };
 

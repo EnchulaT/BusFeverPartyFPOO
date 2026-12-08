@@ -19,13 +19,22 @@
 #define _CEVENTO_H_
 #include "CTipos.h"
 
-enum class TipoEvento { BUS_CHOCA, BUS_SALE, BUS_PARQUEA, PASAJERO_ABORDA, FILA_GIRA, BUS_LLENO };
+/// Que paso (ver arriba que campos llena cada uno).
+enum class TipoEvento {
+    BUS_CHOCA,       ///< el vehiculo no pudo salir
+    BUS_SALE,        ///< el vehiculo salio del tablero
+    BUS_PARQUEA,     ///< el vehiculo quedo en una zona de parqueo
+    PASAJERO_ABORDA, ///< un pasajero subio a un vehiculo parqueado
+    FILA_GIRA,       ///< la fila rotatoria giro una posicion
+    BUS_LLENO        ///< el vehiculo se lleno y dejo libre su zona
+};
 
+/// Un evento del turno. Los campos que no aplican quedan en -1 (o ROJO el color).
 struct CEvento {
-    TipoEvento tipo;
-    int idVehiculo = -1;
-    int zona = -1;
-    Color color = Color::ROJO;
+    TipoEvento tipo;           ///< que paso
+    int idVehiculo = -1;       ///< vehiculo involucrado
+    int zona = -1;             ///< zona de parqueo, de 0 a 3
+    Color color = Color::ROJO; ///< color del vehiculo o del pasajero
 };
 
 #endif

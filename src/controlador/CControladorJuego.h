@@ -47,36 +47,54 @@
 
 class CControladorJuego {
 private:
-    CTablero& tablero;
-    CFilaEstatica& filaEstatica;
-    CFilaRotatoria& filaRotatoria;
-    EstadoJuego estado;
-    vector<CEvento> eventos;
+    CTablero& tablero;              ///< no es duenio: lo arma main
+    CFilaEstatica& filaEstatica;    ///< no es duenio: lo arma main
+    CFilaRotatoria& filaRotatoria;  ///< no es duenio: lo arma main
+    EstadoJuego estado;             ///< empieza EN_CURSO
+    vector<CEvento> eventos;        ///< lo que paso en el ultimo turno
 
-    // Zona (0 a 3) con un vehiculo de ese color y asientos libres; -1 si no hay.
+    /// @return La zona (0 a 3) con un vehiculo de ese color y asientos libres; -1 si no hay.
     int buscarZonaParaColor(Color color) const;
+    /// @return true si algun pasajero de la fila rotatoria (en cualquier puesto) puede subir.
     bool alguienPuedeAbordar() const;
-    // Zona (0 a 3) donde esta parqueado ese vehiculo; -1 si no esta en ninguna.
+    /// @return La zona (0 a 3) donde esta parqueado ese vehiculo; -1 si no esta en ninguna.
     int zonaDe(int idVehiculo) const;
+    /// Agrega un evento al final de la lista del turno.
     void anotarEvento(TipoEvento tipo, int idVehiculo, int zona, Color color);
 
 public:
+    /**
+     * @brief Arranca una partida EN_CURSO con el tablero y las filas ya armados.
+     * @param tablero Tablero con los vehiculos del nivel.
+     * @param filaEstatica Pasajeros que todavia no llegan a la fila rotatoria.
+     * @param filaRotatoria Fila rotatoria (ya llena desde la estatica).
+     */
     CControladorJuego(
         CTablero& tablero,
         CFilaEstatica& filaEstatica,
         CFilaRotatoria& filaRotatoria
     );
 
+    /**
+     * @brief Juega un turno: mueve el vehiculo y, si salio, corre el ciclo de embarque.
+     * @param idVehiculo Id que escogio el jugador.
+     * @return El resultado del movimiento. ID_INVALIDO tambien si la partida ya termino.
+     */
     ResultadoMovimiento jugarTurno(int idVehiculo);
 
+    /// Sube pasajeros y gira la fila hasta que nadie mas pueda subir (reglas arriba).
     void ejecutarCicloEmbarque();
 
+    /// @return Si la partida sigue, se gano o se perdio.
     EstadoJuego getEstado() const;
 
+    /// @return true si ya no quedan pasajeros en ninguna fila.
     bool verificarVictoria() const;
 
+    /// @return true si las 4 zonas estan ocupadas, quedan pasajeros y ninguno puede subir.
     bool verificarDerrota() const;
 
+    /// @return Los eventos del ultimo jugarTurno(), en orden.
     const vector<CEvento>& getEventosUltimoTurno() const;
 };
 

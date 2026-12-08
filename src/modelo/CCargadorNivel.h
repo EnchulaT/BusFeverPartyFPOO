@@ -40,7 +40,12 @@ using namespace std;
 class CCargadorNivel
 {
   public:
-    // true si pudo leer y parsear el archivo correctamente (ver reglas arriba).
+    /**
+     * @brief Lee un archivo de nivel.
+     * @param rutaArchivo Ruta del .txt (por ejemplo "niveles/nivel1.txt").
+     * @param nivelResultado Donde se guardan los datos. Solo cambia si el archivo es valido.
+     * @return true si el archivo existe y esta bien formado.
+     */
     bool cargar(const string& rutaArchivo, CNivel& nivelResultado) const;
 };
 
