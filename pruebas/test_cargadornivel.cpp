@@ -86,7 +86,7 @@ int main() {
     CHECK_EQ((int)n3.vehiculos.size(), 12);
     CHECK_EQ((int)n3.secuenciaPasajeros.size(), 36);
     if (n3.vehiculos.size() == 12) {
-        CHECK(n3.vehiculos[8].color == Color::CYAN);
+        CHECK(n3.vehiculos[8].color == Color::AZUL);
         CHECK(n3.vehiculos[8].direccion == Direccion::OESTE);
     }
 
